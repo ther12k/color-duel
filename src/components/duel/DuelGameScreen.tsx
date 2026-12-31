@@ -18,13 +18,13 @@ const saveFailed = 'Not saved — device storage is unavailable.';
 export function DuelGameScreen({ artwork, mode, start, onBack, onReplay }: {
   artwork: Artwork; mode: RoundMode; start: StartKind; onBack: () => void; onReplay: () => void;
 }) {
-  const albumMode = mode === 'studio' ? 'studio' : 'solo';
+  const isDuel = mode === 'smart-duel';
   const [round, setRound] = useState(() => newRound({
     roundId: crypto.randomUUID(), pack: albumIdentity(artwork), mode, now: performance.now(),
     seed: crypto.getRandomValues(new Uint32Array(1))[0], regions: artwork.regions.map(({ id, colorIndex }) => ({ id, number: colorIndex })),
     numbers: artwork.palette.map(({ number }) => number),
     studioColors: Object.fromEntries(artwork.palette.map(({ number, hex }) => [number, hex])),
-    resume: start === 'fresh' ? undefined : readPlayableSave(artwork, albumMode, start === 'view' ? 'finished' : 'draft'),
+    resume: isDuel || start === 'fresh' ? undefined : readPlayableSave(artwork, mode, start === 'view' ? 'finished' : 'draft'),
   }));
   const live = useRef(round);
   const [zoom, setZoom] = useState(1);
@@ -33,10 +33,9 @@ export function DuelGameScreen({ artwork, mode, start, onBack, onReplay }: {
   const [notice, setNotice] = useState('');
   const [saveStatus, setSaveStatus] = useState(round.restored.length ? savedOnDevice : 'Guest play · progress stays on this device');
   const [needsReplacement, setNeedsReplacement] = useState(start === 'resume' && round.outcome === 'complete');
-  const isDuel = mode === 'smart-duel';
 
   function persist(next: Round, replace = false) {
-    const slot = savePlayerAttempt(artwork, albumMode, { regionIds: [...next.restored, ...next.filled], customColors: next.paints }, replace);
+    const slot = savePlayerAttempt(artwork, mode, { regionIds: [...next.restored, ...next.filled], customColors: next.paints }, replace);
     setSaveStatus(slot ? savedOnDevice : saveFailed);
     if (slot) setNeedsReplacement(slot === 'draft' && next.outcome === 'complete');
   }
@@ -92,12 +91,13 @@ export function DuelGameScreen({ artwork, mode, start, onBack, onReplay }: {
     {round.outcome ? <div className="result-panel">
       <p className="eyebrow"><Sparkles size={16} /> {start === 'view' ? 'Your album' : 'Round finished'}</p>
       <h2>{messages[round.outcome]}</h2>
-      {isDuel ? <p>{score.player} points for you · {score.bot} for the local bot. {round.outcome === 'no-contest' ? 'No player fills. ' : ''}Practice round — no rewards.</p> : <p>{saveStatus}</p>}
+      {isDuel && <p>{score.player} points for you · {score.bot} for the local bot. {round.outcome === 'no-contest' ? 'No player fills. ' : ''}Practice round — no rewards.</p>}
+      <p role="status">{saveStatus}</p>
       {finished.length === total && <ArtworkReveal artwork={artwork} customColors={round.paints} />}
       {needsReplacement && <p>Your previous finished picture stays in the album unless you replace it.</p>}
       <div className="action-row result-actions">
         {needsReplacement && <button className="action" type="button" onClick={() => persist(round, true)}>Replace finished {title}</button>}
-        {!isDuel && !needsReplacement && saveStatus === saveFailed && <button className="action" type="button" onClick={() => persist(round)}>Retry save</button>}
+        {!needsReplacement && saveStatus === saveFailed && <button className="action" type="button" onClick={() => persist(round)}>Retry save</button>}
         <button className="action primary" type="button" onClick={onReplay}>{isDuel ? 'Rematch' : 'Play Again'}</button>
       </div>
     </div> : <>

@@ -12,6 +12,8 @@ function numberFontSize(region: ArtworkRegion): number {
   return region.labelFontSize ?? 13;
 }
 
+const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value));
+
 interface ColoringCanvasProps {
   artwork: Artwork;
   filledRegionIds: string[];
@@ -52,6 +54,7 @@ export function ColoringCanvas({
   const dragStartRef = useRef<{ clientX: number; clientY: number; panX: number; panY: number } | null>(null);
   const didDrag = useRef(false);
   const [showRadarPing, setShowRadarPing] = useState(false);
+  const [focusedRegion, setFocusedRegion] = useState<ArtworkRegion | null>(null);
 
   const isMemoryMode = mode === 'memory-duel';
   // Detailed packs recommend deeper zoom to reach their fine regions.
@@ -76,12 +79,36 @@ export function ColoringCanvas({
   const maxPanY = (BASE_SIZE - viewHeight) / 2;
 
   // Clamp pan so view doesn't leave the canvas
-  const clampedPanX = Math.max(-maxPanX, Math.min(maxPanX, pan.x));
-  const clampedPanY = Math.max(-maxPanY, Math.min(maxPanY, pan.y));
+  const clampedPanX = clamp(pan.x, -maxPanX, maxPanX);
+  const clampedPanY = clamp(pan.y, -maxPanY, maxPanY);
 
   const viewBoxX = (BASE_SIZE - viewWidth) / 2 + clampedPanX;
   const viewBoxY = (BASE_SIZE - viewHeight) / 2 + clampedPanY;
   const activeViewBox = `${viewBoxX} ${viewBoxY} ${viewWidth} ${viewHeight}`;
+  const focusInset = viewWidth * 0.08;
+  const fit = artwork.fitParams ?? { scale: 1, tx: 0, ty: 0 };
+  const regionAnchor = ({ labelPos }: ArtworkRegion) => ({
+    x: labelPos.x * fit.scale + fit.tx,
+    y: labelPos.y * fit.scale + fit.ty,
+  });
+  const anchorInView = ({ x, y }: { x: number; y: number }, inset = 0) =>
+    x >= viewBoxX + inset && x <= viewBoxX + viewWidth - inset &&
+    y >= viewBoxY + inset && y <= viewBoxY + viewHeight - inset;
+  const focusedAnchor = focusedRegion && regionAnchor(focusedRegion);
+  const focusMarker = focusedAnchor && anchorInView(focusedAnchor) ? {
+    x: clamp(focusedAnchor.x, viewBoxX + focusInset, viewBoxX + viewWidth - focusInset),
+    y: clamp(focusedAnchor.y, viewBoxY + focusInset, viewBoxY + viewHeight - focusInset),
+  } : null;
+  const focusRadius = viewWidth * 0.025;
+
+  function revealRegion(region: ArtworkRegion) {
+    const anchor = regionAnchor(region);
+    if (anchorInView(anchor, focusInset)) return;
+    setPan({
+      x: clamp(anchor.x - BASE_SIZE / 2, -maxPanX, maxPanX),
+      y: clamp(anchor.y - BASE_SIZE / 2, -maxPanY, maxPanY),
+    });
+  }
 
   // Reset pan whenever zoom is reset to 1
   useEffect(() => {
@@ -97,8 +124,8 @@ export function ColoringCanvas({
     dragStartRef.current = {
       clientX: e.clientX,
       clientY: e.clientY,
-      panX: pan.x,
-      panY: pan.y,
+      panX: clampedPanX,
+      panY: clampedPanY,
     };
   };
 
@@ -134,8 +161,8 @@ export function ColoringCanvas({
     dragStartRef.current = {
       clientX: touch.clientX,
       clientY: touch.clientY,
-      panX: pan.x,
-      panY: pan.y,
+      panX: clampedPanX,
+      panY: clampedPanY,
     };
   };
 
@@ -243,16 +270,12 @@ export function ColoringCanvas({
     if (targetRegion) {
       // Map the label anchor into the 500x500 canvas space (identity for
       // native-canvas artworks; fitTransform mapping for imported assets).
-      const fit = artwork.fitParams ?? { scale: 1, tx: 0, ty: 0 };
-      const canvasX = targetRegion.labelPos.x * fit.scale + fit.tx;
-      const canvasY = targetRegion.labelPos.y * fit.scale + fit.ty;
+      const anchor = regionAnchor(targetRegion);
       // Zoom in to 2.2x and center on this target polygon
       if (onZoomChange && zoomLevel < 1.8) {
         onZoomChange(2.2);
       }
-      const targetPanX = canvasX - BASE_SIZE / 2;
-      const targetPanY = canvasY - BASE_SIZE / 2;
-      setPan({ x: targetPanX, y: targetPanY });
+      setPan({ x: anchor.x - BASE_SIZE / 2, y: anchor.y - BASE_SIZE / 2 });
       setShowRadarPing(true);
       setTimeout(() => setShowRadarPing(false), 2000);
     }
@@ -416,80 +439,74 @@ export function ColoringCanvas({
         </div>
       )}
 
-      {/* Floating On-Canvas Zoom & Radar Controls (Bottom Right) */}
-      <div className="mt-2 mr-2 z-20 flex self-end shrink-0 items-center gap-1 bg-white p-1 rounded-full border border-slate-200/80 text-slate-700">
-        {/* Radar Locate Button */}
-        <button
-          type="button"
-          onClick={handleLocateTargetColor}
-          title="Locate nearest polygon with selected color"
-          className="w-7 h-7 rounded-full bg-teal-500/90 hover:bg-teal-500 text-white flex items-center justify-center transition-transform active:scale-90 cursor-pointer"
-        >
-          <Crosshair className="w-3.5 h-3.5" />
-        </button>
-
-        {/* Zoom Out Button */}
-        <button
-          type="button"
-          disabled={currentZoom <= 1}
-          onClick={() => setZoom(Math.max(1, currentZoom - 0.8))}
-          aria-label="Zoom out"
-          className="w-7 h-7 rounded-full hover:bg-slate-100 disabled:opacity-30 disabled:cursor-not-allowed flex items-center justify-center transition-transform active:scale-90 cursor-pointer"
-        >
-          <ZoomOut className="w-3.5 h-3.5" />
-        </button>
-
-        {/* Reset View Button — centered between zoom out and zoom in */}
-        <button
-          type="button"
-          disabled={currentZoom <= 1}
-          onClick={() => {
-            setZoom(1);
-            setPan({ x: 0, y: 0 });
-          }}
-          title="Reset to full view"
-          className="w-7 h-7 rounded-full hover:bg-slate-100 disabled:opacity-30 disabled:cursor-not-allowed text-slate-500 flex items-center justify-center transition-transform active:scale-90 cursor-pointer"
-        >
-          <RotateCcw className="w-3 h-3" />
-        </button>
-
-        {/* Zoom In Button */}
-        <button
-          type="button"
-          disabled={currentZoom >= maxZoom}
-          onClick={() => setZoom(Math.min(maxZoom, currentZoom + 0.8))}
-          aria-label="Zoom in"
-          className="w-7 h-7 rounded-full hover:bg-slate-100 disabled:opacity-30 disabled:cursor-not-allowed flex items-center justify-center transition-transform active:scale-90 cursor-pointer"
-        >
-          <ZoomIn className="w-3.5 h-3.5" />
-        </button>
-
-        {/* Current Zoom Level Pill */}
-        <button
-          type="button"
-          onClick={() => setZoom(currentZoom === 1 ? 1.8 : currentZoom < maxZoom / 2 ? maxZoom / 2 : 1)}
-          className="px-1.5 py-0.5 text-[10.5px] font-display font-bold text-slate-500 hover:text-slate-800"
-        >
-          {currentZoom.toFixed(1)}x
-        </button>
-      </div>
-
-      {/* Mini Viewport Indicator (Bottom Left) when zoomed in */}
-      {currentZoom > 1 && (
-        <div className="absolute top-2 left-2.5 z-20 pointer-events-none bg-white/95 p-1 rounded-lg border border-slate-200/80">
-          <div className="relative w-8 h-8 bg-slate-100 rounded border border-slate-300">
-            <div
-              className="absolute border-2 border-teal-500 bg-teal-500/20 rounded-xs"
-              style={{
-                width: `${(1 / currentZoom) * 100}%`,
-                height: `${(1 / currentZoom) * 100}%`,
-                left: `${((viewBoxX / BASE_SIZE) * 100).toFixed(1)}%`,
-                top: `${((viewBoxY / BASE_SIZE) * 100).toFixed(1)}%`,
-              }}
-            />
+      <div className="z-20 flex w-full shrink-0 flex-wrap items-center justify-end gap-1 px-2 pt-2">
+        {currentZoom > 1 && (
+          <div className="mr-auto shrink-0 pointer-events-none bg-white/95 p-1 rounded-lg border border-slate-200/80">
+            <div className="relative w-8 h-8 bg-slate-100 rounded border border-slate-300">
+              <div
+                className="absolute border-2 border-teal-500 bg-teal-500/20 rounded-xs"
+                style={{
+                  width: `${(1 / currentZoom) * 100}%`,
+                  height: `${(1 / currentZoom) * 100}%`,
+                  left: `${((viewBoxX / BASE_SIZE) * 100).toFixed(1)}%`,
+                  top: `${((viewBoxY / BASE_SIZE) * 100).toFixed(1)}%`,
+                }}
+              />
+            </div>
           </div>
+        )}
+        <div className="flex max-w-full flex-wrap items-center justify-end gap-1 rounded-2xl border border-slate-200/80 bg-white p-1 text-slate-700">
+          <button
+            type="button"
+            onClick={handleLocateTargetColor}
+            title="Locate nearest polygon with selected color"
+            className="w-7 h-7 shrink-0 rounded-full bg-teal-500/90 hover:bg-teal-500 text-white flex items-center justify-center transition-transform active:scale-90 cursor-pointer"
+          >
+            <Crosshair className="w-3.5 h-3.5" />
+          </button>
+
+          <button
+            type="button"
+            disabled={currentZoom <= 1}
+            onClick={() => setZoom(Math.max(1, currentZoom - 0.8))}
+            aria-label="Zoom out"
+            className="w-7 h-7 shrink-0 rounded-full hover:bg-slate-100 disabled:opacity-30 disabled:cursor-not-allowed flex items-center justify-center transition-transform active:scale-90 cursor-pointer"
+          >
+            <ZoomOut className="w-3.5 h-3.5" />
+          </button>
+
+          <button
+            type="button"
+            disabled={currentZoom <= 1}
+            onClick={() => {
+              setZoom(1);
+              setPan({ x: 0, y: 0 });
+            }}
+            title="Reset to full view"
+            className="w-7 h-7 shrink-0 rounded-full hover:bg-slate-100 disabled:opacity-30 disabled:cursor-not-allowed text-slate-500 flex items-center justify-center transition-transform active:scale-90 cursor-pointer"
+          >
+            <RotateCcw className="w-3 h-3" />
+          </button>
+
+          <button
+            type="button"
+            disabled={currentZoom >= maxZoom}
+            onClick={() => setZoom(Math.min(maxZoom, currentZoom + 0.8))}
+            aria-label="Zoom in"
+            className="w-7 h-7 shrink-0 rounded-full hover:bg-slate-100 disabled:opacity-30 disabled:cursor-not-allowed flex items-center justify-center transition-transform active:scale-90 cursor-pointer"
+          >
+            <ZoomIn className="w-3.5 h-3.5" />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setZoom(currentZoom === 1 ? 1.8 : currentZoom < maxZoom / 2 ? maxZoom / 2 : 1)}
+            className="px-1.5 py-0.5 text-[10.5px] font-display font-bold text-slate-500 hover:text-slate-800"
+          >
+            {currentZoom.toFixed(1)}x
+          </button>
         </div>
-      )}
+      </div>
 
       {/* Primary SVG Canvas */}
       <svg
@@ -497,7 +514,7 @@ export function ColoringCanvas({
         onPointerDownCapture={() => { didDrag.current = false; }}
         onClickCapture={(event) => { if (didDrag.current) event.stopPropagation(); }}
         viewBox={activeViewBox}
-        className="w-full min-h-0 flex-1 transition-all duration-75 ease-out select-none"
+        className="canvas-board w-full min-h-0 flex-1 transition-all duration-75 ease-out select-none"
       >
         <defs>
           <filter id="box-glow" x="-30%" y="-30%" width="160%" height="160%">
@@ -577,10 +594,20 @@ export function ColoringCanvas({
                 isHinted && 'canvas-region-hint'
               )}
               onClick={() => onRegionClick(region)}
+              onFocus={(event) => {
+                setFocusedRegion(region);
+                if (event.currentTarget.matches(':focus-visible')) revealRegion(region);
+              }}
+              onBlur={() => setFocusedRegion(null)}
               onKeyDown={(event) => {
                 if (event.key !== 'Enter' && event.key !== ' ') return;
                 event.preventDefault();
-                if (!event.repeat) onRegionClick(region);
+                if (event.repeat) return;
+                if (!anchorInView(regionAnchor(region))) {
+                  revealRegion(region);
+                  return;
+                }
+                onRegionClick(region);
               }}
             />
           )
@@ -683,6 +710,11 @@ export function ColoringCanvas({
             )
         )}
         </g>
+        {focusMarker && <g className="canvas-focus-marker" aria-hidden="true"
+          pointerEvents="none" fill="none" transform={`translate(${focusMarker.x} ${focusMarker.y})`}>
+          <circle r={focusRadius} stroke="white" strokeWidth={6} vectorEffect="non-scaling-stroke" />
+          <circle r={focusRadius} stroke="#26558d" strokeWidth={3} vectorEffect="non-scaling-stroke" />
+        </g>}
       </svg>
     </div>
   );

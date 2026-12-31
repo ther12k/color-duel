@@ -1,4 +1,5 @@
 import type { CatalogEntry } from '../../contracts/pack';
+import type { RoundMode } from '../game/round';
 import type { Artwork } from '../types/game';
 import { getProgress } from '../lib/progressStore';
 
@@ -8,7 +9,7 @@ export type Save = { regionIds: string[]; customColors: Record<string, string> }
 type Album = { draft?: Save; finished?: Save };
 
 const prefix = 'color-duel:album:v2:';
-const keyFor = (pack: Identity, mode: AlbumMode) => `${prefix}${pack.id}:${pack.version}:${pack.contentHash}:${mode}`;
+const keyFor = (pack: Identity, mode: RoundMode) => `${prefix}${pack.id}:${pack.version}:${pack.contentHash}:${mode}`;
 const hex = /^#[0-9a-f]{6}$/i;
 
 export function albumIdentity(artwork: Artwork): Identity {
@@ -16,7 +17,7 @@ export function albumIdentity(artwork: Artwork): Identity {
   return { id: artwork.id, version: artwork.contentVersion, contentHash: artwork.contentHash };
 }
 
-function parseSave(value: Partial<Save> | null | undefined, mode: AlbumMode, valid?: Set<string>): Save | undefined {
+function parseSave(value: Partial<Save> | null | undefined, mode: RoundMode, valid?: Set<string>): Save | undefined {
   if (!Array.isArray(value?.regionIds) || !value.regionIds.every((id) => typeof id === 'string')) return;
   const regionIds = [...new Set(value.regionIds)].filter((id) => !valid || valid.has(id));
   if (!regionIds.length) return;
@@ -63,14 +64,18 @@ export function albumSaves(entry: CatalogEntry, mode: AlbumMode): { draft: boole
   }
 }
 
-export function savePlayerAttempt(artwork: Artwork, mode: AlbumMode, attempt: Save, replace = false): keyof Album | false {
+export function savePlayerAttempt(artwork: Artwork, mode: RoundMode, attempt: Save, replace = false): keyof Album | false {
   const valid = new Set(artwork.regions.map(({ id }) => id));
   const snapshot = parseSave(attempt, mode, valid);
   if (!snapshot || snapshot.regionIds.length !== attempt.regionIds.length) return false;
   const complete = snapshot.regionIds.length === valid.size;
-  if (replace && !complete) return false;
+  if (replace && (!complete || mode === 'smart-duel')) return false;
   try {
     const identity = albumIdentity(artwork);
+    if (mode === 'smart-duel') {
+      localStorage.setItem(keyFor(identity, mode), JSON.stringify(snapshot));
+      return 'draft';
+    }
     const { finished } = readAlbum(identity, mode, valid.size, valid);
     const keepFinished = finished && !replace;
     localStorage.setItem(keyFor(identity, mode), JSON.stringify(keepFinished ? { ...finished, draft: snapshot } : snapshot));

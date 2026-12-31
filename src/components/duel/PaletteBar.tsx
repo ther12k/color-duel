@@ -127,14 +127,14 @@ export function PaletteBar({
 
   return (
     <>
-      <div className="w-full px-2 pt-1.5 pb-0.5 flex items-center justify-between gap-1.5">
+      <div className="w-full px-2 pt-1.5 pb-0.5 flex flex-wrap items-center gap-1.5">
         {/* Palette Colors Carousel / Row */}
-        <div ref={rowRef} className="flex items-center gap-2 overflow-x-auto py-1.5 px-1 flex-1 scrollbar-none">
+        <div ref={rowRef} className="flex min-w-0 flex-[1_1_9rem] items-center gap-2 overflow-x-auto py-1.5 px-1 scrollbar-none">
           {orderedPalette.map((item) => renderSwatch(item, 'bar'))}
         </div>
 
         {/* Action Controls: custom paint / grid / hint */}
-        <div className="flex items-center gap-1.5 shrink-0 pr-0.5">
+        <div className="ml-auto flex max-w-full flex-wrap items-center justify-end gap-1.5 pr-0.5">
           {isStudio && (
             <label
               className={cn(
