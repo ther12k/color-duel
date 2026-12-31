@@ -14,6 +14,20 @@ function numberFontSize(region: ArtworkRegion): number {
 
 const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value));
 
+const focusHalo = 3;
+
+function markerInViewport(marker: SVGGElement) {
+  const box = marker.getBoundingClientRect();
+  const viewport = window.visualViewport;
+  const left = viewport?.offsetLeft ?? 0;
+  const top = viewport?.offsetTop ?? 0;
+  const width = viewport?.width ?? document.documentElement.clientWidth;
+  const height = viewport?.height ?? document.documentElement.clientHeight;
+  return box.width > 0 && box.height > 0 &&
+    box.left - focusHalo >= left && box.right + focusHalo <= left + width &&
+    box.top - focusHalo >= top && box.bottom + focusHalo <= top + height;
+}
+
 interface ColoringCanvasProps {
   artwork: Artwork;
   filledRegionIds: string[];
@@ -47,6 +61,7 @@ export function ColoringCanvas({
   onZoomChange,
 }: ColoringCanvasProps) {
   const canvasRef = useRef<SVGSVGElement>(null);
+  const focusMarkerRef = useRef<SVGGElement>(null);
 
   // Pan offset in SVG coordinate units (0..500)
   const [pan, setPan] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
@@ -101,12 +116,19 @@ export function ColoringCanvas({
   } : null;
   const focusRadius = viewWidth * 0.025;
 
-  function revealRegion(region: ArtworkRegion) {
+  function revealRegion(region: ArtworkRegion, target: SVGPathElement) {
     const anchor = regionAnchor(region);
-    if (anchorInView(anchor, focusInset)) return;
-    setPan({
-      x: clamp(anchor.x - BASE_SIZE / 2, -maxPanX, maxPanX),
-      y: clamp(anchor.y - BASE_SIZE / 2, -maxPanY, maxPanY),
+    if (!anchorInView(anchor, focusInset)) {
+      setPan({
+        x: clamp(anchor.x - BASE_SIZE / 2, -maxPanX, maxPanX),
+        y: clamp(anchor.y - BASE_SIZE / 2, -maxPanY, maxPanY),
+      });
+    }
+    window.requestAnimationFrame(() => {
+      const marker = focusMarkerRef.current;
+      if (document.activeElement === target && marker && !markerInViewport(marker)) {
+        marker.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' });
+      }
     });
   }
 
@@ -154,7 +176,7 @@ export function ColoringCanvas({
     dragStartRef.current = null;
   };
 
-  const handleTouchStart = (e: TouchEvent<HTMLDivElement>) => {
+  const handleTouchStart = (e: TouchEvent<SVGSVGElement>) => {
     if (currentZoom <= 1 || e.touches.length !== 1) return;
     const touch = e.touches[0];
     setIsDragging(true);
@@ -397,12 +419,11 @@ export function ColoringCanvas({
       onMouseMove={handleMouseMove}
       onMouseUp={handleMouseUp}
       onMouseLeave={handleMouseUp}
-      onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}
       onTouchCancel={handleTouchEnd}
       className={cn(
-        'relative w-full h-full bg-white rounded-3xl overflow-hidden border border-slate-200/70 shadow-sm flex flex-col items-center select-none touch-none',
+        'relative w-full bg-white rounded-3xl overflow-hidden border border-slate-200/70 shadow-sm flex flex-col items-center select-none',
         currentZoom > 1 ? (isDragging ? 'cursor-grabbing' : 'cursor-grab') : 'cursor-pointer'
       )}
     >
@@ -511,10 +532,11 @@ export function ColoringCanvas({
       {/* Primary SVG Canvas */}
       <svg
         ref={canvasRef}
+        onTouchStart={handleTouchStart}
         onPointerDownCapture={() => { didDrag.current = false; }}
         onClickCapture={(event) => { if (didDrag.current) event.stopPropagation(); }}
         viewBox={activeViewBox}
-        className="canvas-board w-full min-h-0 flex-1 transition-all duration-75 ease-out select-none"
+        className="canvas-board w-full transition-all duration-75 ease-out select-none touch-none"
       >
         <defs>
           <filter id="box-glow" x="-30%" y="-30%" width="160%" height="160%">
@@ -596,15 +618,16 @@ export function ColoringCanvas({
               onClick={() => onRegionClick(region)}
               onFocus={(event) => {
                 setFocusedRegion(region);
-                if (event.currentTarget.matches(':focus-visible')) revealRegion(region);
+                if (event.currentTarget.matches(':focus-visible')) revealRegion(region, event.currentTarget);
               }}
               onBlur={() => setFocusedRegion(null)}
               onKeyDown={(event) => {
                 if (event.key !== 'Enter' && event.key !== ' ') return;
                 event.preventDefault();
                 if (event.repeat) return;
-                if (!anchorInView(regionAnchor(region))) {
-                  revealRegion(region);
+                const marker = focusMarkerRef.current;
+                if (!marker || !markerInViewport(marker) || !event.currentTarget.matches(':focus-visible')) {
+                  revealRegion(region, event.currentTarget);
                   return;
                 }
                 onRegionClick(region);
@@ -710,9 +733,9 @@ export function ColoringCanvas({
             )
         )}
         </g>
-        {focusMarker && <g className="canvas-focus-marker" aria-hidden="true"
+        {focusMarker && <g ref={focusMarkerRef} className="canvas-focus-marker" aria-hidden="true"
           pointerEvents="none" fill="none" transform={`translate(${focusMarker.x} ${focusMarker.y})`}>
-          <circle r={focusRadius} stroke="white" strokeWidth={6} vectorEffect="non-scaling-stroke" />
+          <circle r={focusRadius} stroke="white" strokeWidth={2 * focusHalo} vectorEffect="non-scaling-stroke" />
           <circle r={focusRadius} stroke="#26558d" strokeWidth={3} vectorEffect="non-scaling-stroke" />
         </g>}
       </svg>

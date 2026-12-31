@@ -592,6 +592,10 @@ async function expectFocusPixels(page: Page, region: Locator) {
   await expect(region).toBeFocused();
   const ring = page.locator('.canvas-focus-marker circle').last();
   await expect(ring).toBeVisible();
+  await expect.poll(() => ring.evaluate((circle) => {
+    const box = circle.getBoundingClientRect();
+    return box.left - 3 >= 0 && box.right + 3 <= innerWidth && box.top - 3 >= 0 && box.bottom + 3 <= innerHeight;
+  }), { message: 'The focus ring should be inside the browser viewport', timeout: 1500 }).toBe(true);
   const points = await ring.evaluate((circle: SVGCircleElement) => {
     const box = circle.getBoundingClientRect();
     const board = circle.ownerSVGElement!.getBoundingClientRect();
@@ -671,6 +675,59 @@ test('CD-11: zoomed keyboard focus reveals the region and a rendered indicator',
   await expect(finished(page)).toBeVisible();
 });
 
+for (const viewport of [{ width: 568, height: 320 }, { width: 320, height: 400 }]) {
+  test(`CD-11: reverse Tab and reveal-only Space at ${viewport.width}x${viewport.height}`, async ({ page }, info) => {
+    const touch = info.project.name === 'touch';
+    await page.setViewportSize(viewport);
+    await openSample(page, touch);
+    await choose(action(page, 'Start Smart Duel'), touch);
+    await action(page, 'Zoom in').focus();
+    await page.keyboard.press('Tab');
+    await expect(action(page, '1.0x')).toBeFocused();
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Enter');
+    await expect(action(page, '4.0x')).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(regionAction(page, 1)).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(regionAction(page, 2)).toBeFocused();
+    await page.keyboard.press('Shift+Tab');
+    await expectFocusPixels(page, regionAction(page, 1));
+
+    const ring = page.locator('.canvas-focus-marker');
+    await page.evaluate(() => window.scrollTo(0, 0));
+    expect(await ring.evaluate((element) => element.getBoundingClientRect().top)).toBeGreaterThan(viewport.height);
+    const score = page.getByTestId('player-score');
+    const before = await storedAttempt(page, 'smart-duel');
+    await page.keyboard.press('Space');
+    await expectFocusPixels(page, regionAction(page, 1));
+    await expect(progress(page)).toHaveText('0/3');
+    await expect(score).toHaveText('0');
+    expect(await storedAttempt(page, 'smart-duel')).toEqual(before);
+    await page.keyboard.press('Space');
+    await expect(progress(page)).toHaveText('1/3');
+    await expect(score).toHaveText('10');
+    expect(await storedAttempt(page, 'smart-duel')).toEqual({ regionIds: [packageId], customColors: {} });
+  });
+}
+
+async function expectContained(target: Locator, parent: string) {
+  await target.scrollIntoViewIfNeeded();
+  const fits = await target.evaluate((element, selector) => {
+    const target = element.getBoundingClientRect();
+    const bounds = element.closest(selector)!.getBoundingClientRect();
+    const range = document.createRange();
+    range.selectNodeContents(element);
+    const text = range.getBoundingClientRect();
+    const left = Math.min(target.left, text.width ? text.left : target.left);
+    const right = Math.max(target.right, text.width ? text.right : target.right);
+    return left >= Math.max(0, bounds.left) - 1 && right <= Math.min(innerWidth, bounds.right) + 1 &&
+      target.top >= Math.max(0, bounds.top) - 1 && target.bottom <= Math.min(innerHeight, bounds.bottom) + 1 &&
+      (!text.width || (text.top >= bounds.top - 1 && text.bottom <= bounds.bottom + 1));
+  }, parent);
+  expect(fits, `${target} should fit within ${parent} and the viewport`).toBe(true);
+}
+
 for (const rootSize of ['100%', '200%']) {
   test(`CD-12: artwork preview and Studio controls fit at 320px and ${rootSize} text`, async ({ page }, info) => {
     const touch = info.project.name === 'touch';
@@ -678,40 +735,24 @@ for (const rootSize of ['100%', '200%']) {
     await openSample(page, touch);
     await page.locator('html').evaluate((element, size) => { element.style.fontSize = size; }, rootSize);
 
-    const contained = async (target: Locator, parent: string) => {
-      await target.scrollIntoViewIfNeeded();
-      const fits = await target.evaluate((element, selector) => {
-        const target = element.getBoundingClientRect();
-        const bounds = element.closest(selector)!.getBoundingClientRect();
-        const range = document.createRange();
-        range.selectNodeContents(element);
-        const text = range.getBoundingClientRect();
-        const left = Math.min(target.left, text.width ? text.left : target.left);
-        const right = Math.max(target.right, text.width ? text.right : target.right);
-        return left >= Math.max(0, bounds.left) - 1 && right <= Math.min(innerWidth, bounds.right) + 1 &&
-          target.top >= Math.max(0, bounds.top) - 1 && target.bottom <= Math.min(innerHeight, bounds.bottom) + 1;
-      }, parent);
-      expect(fits, `${target} should fit within ${parent} and the viewport`).toBe(true);
-    };
-
     const preview = page.locator('.preview');
-    await contained(preview.getByRole('heading', { name: packTitle }), '.preview');
-    await contained(page.locator('.preview-art img'), '.preview-art');
-    for (const name of ['Start Solo', 'Start Studio', 'Start Smart Duel']) await contained(action(page, name), '.preview');
+    await expectContained(preview.getByRole('heading', { name: packTitle }), '.preview');
+    await expectContained(page.locator('.preview-art img'), '.preview-art');
+    for (const name of ['Start Solo', 'Start Studio', 'Start Smart Duel']) await expectContained(action(page, name), '.preview');
     await choose(action(page, 'Start Studio'), touch);
-    await contained(page.locator('.play-header').getByRole('heading', { name: packTitle }), '.play-header');
+    await expectContained(page.locator('.play-header').getByRole('heading', { name: packTitle }), '.play-header');
     await expect(progress(page)).toHaveText('0/3');
-    await contained(progress(page), '.play-header');
+    await expectContained(progress(page), '.play-header');
     const tools = ['Locate nearest polygon with selected color', 'Zoom out', 'Reset to full view', 'Zoom in'];
-    for (const name of [...tools, '1.0x']) await contained(action(page, name), '.canvas-stage > div');
+    for (const name of [...tools, '1.0x']) await expectContained(action(page, name), '.canvas-stage > div');
     await choose(action(page, 'Locate nearest polygon with selected color'), touch);
-    for (const name of [...tools, '2.2x']) await contained(action(page, name), '.canvas-stage > div');
+    for (const name of [...tools, '2.2x']) await expectContained(action(page, name), '.canvas-stage > div');
     await choose(action(page, 'Reset to full view'), touch);
     await expect(action(page, '1.0x')).toBeVisible();
 
-    for (const control of [custom(page), action(page, 'All'), action(page, 'Hint 1')]) await contained(control, '.palette-panel');
+    for (const control of [custom(page), action(page, 'All'), action(page, 'Hint 1')]) await expectContained(control, '.palette-panel');
     const swatch = action(page, 'Color 1, 1 remaining');
-    await contained(swatch, '.palette-panel [class*="overflow-x-auto"]');
+    await expectContained(swatch, '.palette-panel [class*="overflow-x-auto"]');
     expect(await swatch.evaluate((element) => element.parentElement!.clientWidth / element.getBoundingClientRect().width)).toBeGreaterThan(2);
     await choose(action(page, 'All'), touch);
     const dialog = page.getByRole('dialog');
@@ -719,6 +760,65 @@ for (const rootSize of ['100%', '200%']) {
     await choose(dialog.getByRole('button', { name: 'Color 2, 1 remaining' }), touch);
     await expect(swatch).toHaveAttribute('aria-pressed', 'false');
     expect(await page.evaluate(() => ({ x: window.scrollX, width: document.documentElement.scrollWidth }))).toEqual({ x: 0, width: 320 });
+  });
+
+  for (const mode of ['Solo', 'Studio']) {
+    test(`CD-14: Gallery and ${mode} completion headings fit at 320px and ${rootSize} text`, async ({ page }, info) => {
+      const touch = info.project.name === 'touch';
+      await page.setViewportSize({ width: 320, height: 780 });
+      await page.goto('/');
+      await page.locator('html').evaluate((element, size) => { element.style.fontSize = size; }, rootSize);
+      const expectPageWidth = async () => {
+        expect(await page.evaluate(() => ({ x: window.scrollX, width: document.documentElement.scrollWidth }))).toEqual({ x: 0, width: 320 });
+      };
+      await expectContained(page.locator('.hero h1'), '.hero');
+      await expectPageWidth();
+      await choose(page.getByRole('button', { name: new RegExp(packTitle) }), touch);
+      await choose(action(page, `Start ${mode}`), touch);
+      for (const [index, probe] of probes.entries()) {
+        if (mode === 'Solo') await choose(action(page, `Color ${index + 1}, 1 remaining`), touch);
+        await mask(page, probe.id).scrollIntoViewIfNeeded();
+        await tapRegion(page, index, touch);
+      }
+      for (const view of ['Round finished', 'Your album']) {
+        await expect(page.locator('.result-panel .eyebrow')).toHaveText(view);
+        await expectContained(page.getByRole('heading', { name: 'Picture complete!' }), '.result-panel');
+        await expectPageWidth();
+        await expect(finished(page)).toBeVisible();
+        if (view === 'Round finished') {
+          await choose(action(page, 'Back to artwork'), touch);
+          await choose(action(page, `View finished ${mode}`), touch);
+        }
+      }
+    });
+  }
+}
+
+for (const height of [360, 400, 780]) {
+  test(`CD-13: Studio board stays playable at 320x${height} and 200% text`, async ({ page }, info) => {
+    const touch = info.project.name === 'touch';
+    await page.setViewportSize({ width: 320, height });
+    await openSample(page, touch);
+    await page.locator('html').evaluate((element) => { element.style.fontSize = '200%'; });
+    await choose(action(page, 'Start Studio'), touch);
+    const board = page.locator('.canvas-board');
+    const expectBoard = async (zoom: string, zoomed = false) => {
+      await expect(action(page, zoom)).toBeVisible();
+      if (zoomed) expect(await board.evaluate((element) => element.getBoundingClientRect().height)).toBeGreaterThanOrEqual(150);
+      await board.scrollIntoViewIfNeeded();
+      await expect(board).toBeInViewport({ ratio: 0.98 });
+    };
+    await expectBoard('1.0x');
+    await choose(action(page, 'Locate nearest polygon with selected color'), touch);
+    await expectBoard('2.2x', true);
+    await tapRegion(page, 0, touch);
+    await expect(progress(page)).toHaveText('1/3');
+    await choose(action(page, 'Reset to full view'), touch);
+    await expectBoard('1.0x');
+    await choose(action(page, 'Zoom in'), touch);
+    await expectBoard('1.8x', true);
+    await tapRegion(page, 2, touch);
+    await expect(progress(page)).toHaveText('2/3');
   });
 }
 
