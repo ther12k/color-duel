@@ -1,5 +1,24 @@
 # Artwork provenance and release hold
 
+## Sunburst review candidate
+
+**HOLD — no deployment, public game release, ads, or store distribution.** This development-only candidate follows the Oracle brief for [issue #3](https://github.com/ther12k/color-duel/issues/3). Rizky's explicit human visual approval and rights review are still required. The production catalog is unchanged. Only `build:art-review` and `start:art-review` expose these packs, in a separate local build. The merge gate is independent of publication approval: PR #4 first; exact-head Astra ≥95, Dot review and green CI; no merge in this handoff.
+
+Oracle's local 9router accepted five `/v1/images/generations` requests addressed to `cx/gpt-image-2.6-sunburst` (requested `1024x1024`, `n=1`; actual PNGs are `1254×1254`). The response did not declare a `model` or return a revised prompt, so the recorded model is the requested router alias, not an independently verified backend identifier. The five manifests linked below preserve the exact submitted prompt, UTC receipt time, original master SHA-256, and compilation parameters in `provenance` and `generation.settings`. Sources and original Studio exports are retained on Oracle under `~/color-duel-playable/generated/`; raw PNGs and authoring projects are not in the game build.
+
+| Review pack (manifest and prompt) | Studio rating | Regions / colors | Generation receipt (UTC) | Master SHA-256 |
+| --- | --- | --- | --- | --- |
+| [Sunburst Treehouse Village](../art-review/artworks/sunburst-treehouse/0.1.0/artwork.json) | Easy (17.9) | 20 / 7 | 2026-12-31 18:27:04 | `479aea1c793c53e053d6226641a88a814aa7f6fae002d132f7ceb6d30ddcd70c` |
+| [Alpine Cabin](../art-review/artworks/alpine-cabin/0.1.0/artwork.json) | Medium (25.9) | 24 / 7 | 2026-12-31 18:25:34 | `37fcab4212015381f96c3a7b67076886374f3a12900eb18efaa5a75039d0e0e7` |
+| [Reef Turtle](../art-review/artworks/reef-turtle/0.1.0/artwork.json) | Medium (39.2) | 80 / 12 | 2026-12-31 18:25:44 | `be0a6442a1113ad31e43125fcc0cfb2111eaed92a15fe672aca0d3d24bf3f9b7` |
+| [Garden Neighbors](../art-review/artworks/garden-neighbors/0.1.0/artwork.json) | Medium (36.0) | 65 / 10 | 2026-12-31 18:25:31 | `7270f909a2e94c6702977259176253eaca2e03f148b52fc2bb31ced49a5e30dc` |
+| [City Park at Dusk](../art-review/artworks/city-park/0.1.0/artwork.json) | Hard (60.5) | 196 / 16 | 2026-12-31 18:25:53 | `48bedf737a0c956155fa97a826e336dd026348654651fae96f5a8a7c7d59b523` |
+
+- The supplied test treehouse (`6598f66741afb14620a12cd025cd4e772e7b3fd64ed7f48649a656be9c8bac68`) was assessed and compiled. It rated Medium (102–103 regions across both backends), so it was not selected for the Easy slot. The simpler selected treehouse is a fresh generation, not a down-labeled test pack.
+- Each selected master went through `compile_image`, `validate_artwork.py`, `make_export(..., include_authoring=False)`, and the Studio adapter check at [`a7eaedbb792fd329033aede1cb5d81c51cc0228e`](https://github.com/ther12k/arwork-studio/tree/a7eaedbb792fd329033aede1cb5d81c51cc0228e/mini-services/color-duel-studio). The four lean JSON files per pack are byte-identical to the runtime ZIP. `buildCard` derives the fifth file; the [review catalog](../art-review/artworks/catalog.json) pins the lean and distribution digests. Both the default and review build validate and stage only catalog-listed assets, then write the catalog last.
+- The working edge is 512 px. The four spline builds retain Studio warnings for automatic, non-semantic segmentation (and small in-tolerance boundary deviations on Reef, Garden and City). The new treehouse failed strict spline partition QA; its exact `polygon-legacy` rebuild passed without relaxed tolerances. [Studio topology bug #3](https://github.com/ther12k/arwork-studio/issues/3) tracks the rejected build. [Studio SVG bug #2](https://github.com/ther12k/arwork-studio/issues/2) tracks the standalone paint/ink fill-rule mismatch. For visual approval, use the game-rendered finished screenshots plus the [generated master contact sheet](../art-review/sunburst-masters.jpg), not the faulty standalone colored/numbered SVG defaults. Automatic QA does not measure full playability or approve visual quality; check vector texture, outline and gameplay-cell alignment, and readability at phone size.
+- Gallery exposes all five review packs. The unchanged short Daily rule (≤60 regions) includes Sunburst Treehouse Village and Alpine Cabin in the review rotation. The other three stay out of Daily; all five are playable in Solo, Studio and local Smart Duel.
+
 ## Slice 2
 
 Rizky (`ther12k`) confirmed ownership and authorized repository use and redistribution of the compiled Treehouse example and four Arwork Studio QA packs on **1 January 2027, 00:23 WIB** (Oracle Slice 2 brief; [tracking issue #3](https://github.com/ther12k/color-duel/issues/3)). Development distribution only: Rizky's human visual approval is still required before publication. The compiler reports draft QA, not human approval. No public release, deployment, ads, or store distribution is authorized.
@@ -22,13 +41,11 @@ The Easy, Hard and Master fixtures are levels of the **same** original abstract 
 - The shipped `studio-treehouse@0.2.0` is an Arwork Studio `compile_image` → `make_export` recompile of that exact raster master. It uses Studio's exact pixel-edge `polygon-legacy` backend, target 180, 16 palette colors, 48 paint colors, max edge 576, minimum region 55 px and label radius 5, with other settings at Studio defaults (all recorded in the game manifest). This build passed Studio geometry validation and both runtime contracts: 141 playable regions, 16 colors, Studio-rated Medium. It is still a draft with no semantic object assignments, pending visual review.
 - Generated Studio runtime archive SHA-256 `0a571da67d9ae93cddb5ae5edb84965728f7dfdfaeceb4ab7c5814f0f14aafca` (ZIP timestamps aren't normalized). Lean runtime SHA-256 `11c7340b348790d75213656f3bbbb998eedfff56460158ecaafa7cdf37a80832`; distribution `releaseHash` `9a5770f4d87e55a381b08e93a884cd0f608973a0f423f8a61f42b7844bdbc443`.
 
-### GPT Image amendment — blocked on Oracle
+### GPT Image amendment — historical 502 on the public route
 
-There was no built-in image tool in this session. The bundled Image CLI made a real `gpt-image-2` request (1024×1024, medium quality) to Oracle's configured OpenAI-compatible `https://9router.halotec.my.id/v1/images/generations`; it returned **HTTP 502 Bad Gateway**, including SDK retries. The configured `GET /v1/models` also returned 502. No alternate authenticated GPT Image route was available to verify. **No image, generated Studio pack, or simulated output ships.**
+During Slice 2, the bundled Image CLI made a real `gpt-image-2` request (1024×1024, medium quality) to Oracle's configured public 9router endpoint; it returned **HTTP 502 Bad Gateway**, including SDK retries. Its `GET /v1/models` also returned 502. No generated pack was added to Slice 2. The later local-router Sunburst run is documented separately above.
 
 Submitted prompt: “Square flat-color master for a color-by-number game: an original red panda holding a teacup beside a single broad-leaf plant. Easy composition with 12–20 clearly separated closed, opaque regions, large simple silhouettes, a limited flat palette, no gradients, shading, tiny marks, text, signature, watermark, or existing characters. Use adjacent contrasting colors, no heavy outlines, and a plain solid background. Design for automatic region segmentation.”
-
-When a GPT Image route is available, submit that prompt plus a medium lotus pond with a frog and a hard observatory among mountain ridges (both flat, closed regions and no text or existing characters). Before adding any image, record the actual prompt, returned provider/model identity and source hash, compile the raster master in Studio, validate the runtime export, and get human visual approval before publication.
 
 ## Slice 1
 

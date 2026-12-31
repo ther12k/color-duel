@@ -1,0 +1,106 @@
+{
+  "schemaVersion": 1,
+  "format": "color-duel-detailed-vector-1",
+  "id": "city-park",
+  "version": "0.1.0",
+  "title": "City Park at Dusk",
+  "description": "Curve-preserving vector-region draft. Masters are curved SVG paths; flattened rings are derived approximations.",
+  "category": "Studio",
+  "viewBox": [
+    0,
+    0,
+    512,
+    512
+  ],
+  "difficulty": {
+    "rating": "hard",
+    "score": 60.5,
+    "metrics": {
+      "regionCount": 196,
+      "medianRegionArea": 668.27,
+      "tinyRegionPct": 0.3163,
+      "requiredZoom": 4.8,
+      "labelClearance": "tight",
+      "paletteAmbiguity": "high",
+      "paletteGroups": 16,
+      "avgNeighbors": 3.469,
+      "subdivisionEdges": 0,
+      "objectDensity": 7.477
+    }
+  },
+  "difficultyValidatedByPlaytest": false,
+  "regionCount": 196,
+  "paletteCount": 16,
+  "objectGroups": [],
+  "assets": {
+    "regions": "regions.json",
+    "palette": "palette.json",
+    "paint": "paint.json"
+  },
+  "rendering": {
+    "model": "vector-underpainting-with-region-masks",
+    "fillRule": "evenodd",
+    "decorationsArePrecolored": true,
+    "labelMinScreenPx": 9,
+    "zoomRecommended": 8,
+    "geometrySchema": 2,
+    "masterNote": "regions[*].master.d holds authoritative curved path commands; rings are derived at the documented tolerance."
+  },
+  "generation": {
+    "settings": {
+      "target_regions": 145,
+      "palette_colors": 16,
+      "paint_colors": 18,
+      "max_edge": 512,
+      "compactness": 2.0,
+      "min_region_pixels": 55,
+      "min_label_radius": 3.6,
+      "ink_threshold": 40,
+      "backend": "spline-local",
+      "curve_tolerance": 1.0,
+      "corner_angle_deg": 60.0,
+      "auto_subdivide": false
+    },
+    "sourcePixels": [
+      1254,
+      1254
+    ],
+    "workingPixels": [
+      512,
+      512
+    ],
+    "algorithm": "SLIC + adjacent-small-region merge + shared-boundary-chain Schneider cubic fitting (corner-preserving, watertight by construction); bilateral-smoothed median-cut underpainting traced with the same curve fitting",
+    "rasterizedMaster": false
+  },
+  "provenance": {
+    "masterOrigin": "AI-generated raster",
+    "model": "cx/gpt-image-2.6-sunburst",
+    "prompt": "Draw an original square coloring-book master image intended for a mobile paint-by-number puzzle. A welcoming city park at dusk with a broad winding path, a simple arched footbridge over a duck pond, a pair of benches, broad tree canopies and a back row of six blocky, varied buildings. Harder than a beginner puzzle: aim for 70 to 95 closed areas, with complexity from the composition and broad design elements, not tiny details. Use a restrained cheerful teal, coral, gold and lilac palette, smooth completely flat fills and continuous bold dark navy contours. Keep windows wide and sparse, foliage in big lobes, water in large bands. No gradients, shading, textures, thin decorative strokes, lettering, numbers, branding, watermarks or known characters. Edge-to-edge, no border.",
+    "generatedAtUtc": "2026-12-31T18:25:53Z",
+    "masterSha256": "48bedf737a0c956155fa97a826e336dd026348654651fae96f5a8a7c7d59b523",
+    "segmentDensity": 4.2,
+    "colorMergeDeltaE": 8.0
+  },
+  "objectsCount": 0,
+  "contentHash": "35ec02394a4ffc1f60c3107bef36383b44ae3b2d509c25ab61f00ccec3741d52",
+  "qa": {
+    "status": "draft-needs-human-review",
+    "passedGeometryChecks": true,
+    "humanReviewed": false
+  },
+  "checksums": {
+    "regions.json": "3c60b6c577e3624402ca12177d7985e6f6fd067429d916ad0ee0d265fc45d8de",
+    "palette.json": "f3fe20e61da2667d20dfbbb48053d25038836e6f36dc49699fa7781aeb81b343",
+    "paint.json": "b640f3b608c93bff3777340e9eae1a7070668afed648f695e21736e14bbd655b",
+    "colored.svg": "ddf9eb2accab03c0678eba73e8196aa4431526c94d6d29394132ed9b2a9378bf",
+    "numbered.svg": "1a25506f898f87f46b6f13e30056f801f564673269862dbeb44473afe6570c98",
+    "linework.svg": "2770f62f540e45ed941e9d91a5020bed8139259a750f9632b10f8070a0a1ec23",
+    "ink.svg": "3cefbb3d2ba66ad517d31b85f2aa69a9cbfa5265f2cce448a96799c582162223"
+  },
+  "exportKind": "runtime",
+  "runtime": {
+    "contract": "detailed-vector schema 2 (curves, gradients, per-region fill rules)",
+    "leanGeometry": true,
+    "contentHash": "35ec02394a4ffc1f60c3107bef36383b44ae3b2d509c25ab61f00ccec3741d52"
+  }
+}

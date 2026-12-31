@@ -1,0 +1,106 @@
+{
+  "schemaVersion": 1,
+  "format": "color-duel-detailed-vector-1",
+  "id": "sunburst-treehouse",
+  "version": "0.1.0",
+  "title": "Sunburst Treehouse Village",
+  "description": "Curve-preserving vector-region draft. Masters are curved SVG paths; flattened rings are derived approximations.",
+  "category": "Studio",
+  "viewBox": [
+    0,
+    0,
+    512,
+    512
+  ],
+  "difficulty": {
+    "rating": "easy",
+    "score": 17.9,
+    "metrics": {
+      "regionCount": 20,
+      "medianRegionArea": 7256.5,
+      "tinyRegionPct": 0.0,
+      "requiredZoom": 0.95,
+      "labelClearance": "tight",
+      "paletteAmbiguity": "medium",
+      "paletteGroups": 7,
+      "avgNeighbors": 2.4,
+      "subdivisionEdges": 0,
+      "objectDensity": 0.763
+    }
+  },
+  "difficultyValidatedByPlaytest": false,
+  "regionCount": 20,
+  "paletteCount": 7,
+  "objectGroups": [],
+  "assets": {
+    "regions": "regions.json",
+    "palette": "palette.json",
+    "paint": "paint.json"
+  },
+  "rendering": {
+    "model": "vector-underpainting-with-region-masks",
+    "fillRule": "evenodd",
+    "decorationsArePrecolored": true,
+    "labelMinScreenPx": 9,
+    "zoomRecommended": 8,
+    "geometrySchema": 2,
+    "masterNote": "regions[*].master.d holds authoritative curved path commands; rings are derived at the documented tolerance."
+  },
+  "generation": {
+    "settings": {
+      "target_regions": 43,
+      "palette_colors": 7,
+      "paint_colors": 18,
+      "max_edge": 512,
+      "compactness": 2.0,
+      "min_region_pixels": 55,
+      "min_label_radius": 11.0,
+      "ink_threshold": 40,
+      "backend": "polygon-legacy",
+      "curve_tolerance": 1.0,
+      "corner_angle_deg": 60.0,
+      "auto_subdivide": false
+    },
+    "sourcePixels": [
+      1254,
+      1254
+    ],
+    "workingPixels": [
+      512,
+      512
+    ],
+    "algorithm": "SLIC + adjacent-small-region merge + exact pixel-edge polygonization (legacy pre-upgrade tracer)",
+    "rasterizedMaster": false
+  },
+  "provenance": {
+    "masterOrigin": "AI-generated raster",
+    "model": "cx/gpt-image-2.6-sunburst",
+    "prompt": "Draw a very easy square paint-by-number master for phones: in a sunny blue sky stand two large round-canopy trees, each with a simple wooden treehouse, linked by one broad curved rope bridge. Keep it iconic with only about 18 to 24 big closed color cells. Single slab bridge with a single rail shape, no individual planks or ropes, one solid rounded crown per tree, each house has one large front door and one closed roof shape, no windows, boards, ladder rungs or decorative marks. A wide grass ground and one large yellow sun. Flat opaque distinct fills from an eight hue palette. Thick, smooth, fully closed dark navy contours like a children's coloring page. Shapes should be thumb-sized, with no narrow gaps, gradients, texture, shadows, text, numbers, signatures, watermarks, brands or existing characters. Full bleed square without a border.",
+    "generatedAtUtc": "2026-12-31T18:27:04Z",
+    "masterSha256": "479aea1c793c53e053d6226641a88a814aa7f6fae002d132f7ceb6d30ddcd70c",
+    "segmentDensity": 3.0,
+    "colorMergeDeltaE": 16.0
+  },
+  "objectsCount": 0,
+  "contentHash": "2de20fb9ba3b3186cdcb5934c6536eb53410c0ca4c8ca021c42a57a62688bec2",
+  "qa": {
+    "status": "draft-needs-human-review",
+    "passedGeometryChecks": true,
+    "humanReviewed": false
+  },
+  "checksums": {
+    "regions.json": "97da51a4d585db44e6a607c5187380b9224457c5c3aceeb721fec7b151542b89",
+    "palette.json": "847e3b720f31cf40ccdf9b88b1650e614bd3cb56bc768bbf1db4f69e75fb0306",
+    "paint.json": "22f5e0db23d1c3416f2f70de214dfce50e557f85c8d61a0baa1898022d9cdad6",
+    "colored.svg": "040224d0b6084b7e85f7f5ce3be0d74934ec36a6df194a01a1c526346834fb3a",
+    "numbered.svg": "638f58397d5eaa6f4a74af963eda07f53264c4ff2d0949ea188b54023d5ce21d",
+    "linework.svg": "0c8b6062604ad55e6a31e052c62cbe04430347eea6486c6baaa80e8ee8bb2e0e",
+    "ink.svg": "f2c3325a6530139f57114a5b3bf32c26ff9442ac5a957ad998acb54fa9e650bd"
+  },
+  "exportKind": "runtime",
+  "runtime": {
+    "contract": "detailed-vector schema 2 (curves, gradients, per-region fill rules)",
+    "leanGeometry": true,
+    "contentHash": "2de20fb9ba3b3186cdcb5934c6536eb53410c0ca4c8ca021c42a57a62688bec2"
+  }
+}

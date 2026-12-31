@@ -37,6 +37,15 @@ bun run test:e2e --workers=2
 
 Playwright starts the built Lugas app on loopback (port 4173 must be free) and writes desktop and touch screenshots, a report, and run metadata. The CI artifact is keyed to the tested commit. Studio's separate QA suite stages its own archived packs against an exact game commit; it is not required to run or install this checkout.
 
+## Review generated artwork locally
+
+```sh
+bun run build:art-review
+bun run start:art-review
+```
+
+Use only on loopback. This build adds the five Sunburst drafts to Gallery, Solo, Studio and Smart Duel; the two pictures with at most 60 regions also rotate in Daily. It uses `dist-art-review/`, never the default `dist/`. To capture review screenshots, stop the server and run `bun run test:e2e:art-review --workers=2`. See the [Sunburst provenance and hold](docs/artwork-provenance.md#sunburst-review-candidate) before distributing anything.
+
 ## Boundaries
 
 - `server/`: Lugas owns the typed catalog, versioned assets and scoped SPA navigation. The build is file-backed (`dist/` alongside `dist-server/`), not a single executable.

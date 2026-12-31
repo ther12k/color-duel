@@ -3,3 +3,5 @@ public/artworks/**/regions.json -text
 public/artworks/**/paint.json -text
 public/artworks/**/palette.json -text
 public/artworks/**/card-lineart.svg -text
+art-review/artworks/**/*.json -text
+art-review/artworks/**/*.svg -text
