@@ -834,6 +834,63 @@ test('Daily resumes separately, records completion once, and starts the next art
   await expect(activity('Daily streak')).toHaveText('1 day');
 });
 
+for (const failure of ['paint', 'activity'] as const) {
+  test(`CD-16: Daily recovers a final ${failure} write failure after reload`, async ({ page }, info) => {
+    const touch = info.project.name === 'touch';
+    const activity = (label: string) => page.locator('.progress-panel dl > div')
+      .filter({ has: page.getByText(label, { exact: true }) }).locator('dd');
+    const fill = async (index: number) => {
+      await choose(action(page, `Color ${index + 1}, 1 remaining`), touch);
+      await mask(page, probes[index].id).scrollIntoViewIfNeeded();
+      await tapRegion(page, index, touch);
+    };
+    await page.clock.setFixedTime(new Date('2026-12-31T16:59:59Z'));
+    await page.goto('/app/daily');
+    await choose(action(page, 'Start Daily'), touch);
+    await fill(0);
+    await fill(1);
+    await expect(progress(page)).toHaveText('2/3');
+    await page.evaluate((target) => {
+      const write = Storage.prototype.setItem;
+      Storage.prototype.setItem = function (key, value) {
+        if (target === 'paint' ? key.startsWith('color-duel:daily:') : key === 'color-duel:return:v1') {
+          throw new DOMException('Final write blocked', 'QuotaExceededError');
+        }
+        return write.call(this, key, value);
+      };
+    }, failure);
+    await fill(2);
+    await expect(page.getByRole('heading', { name: 'Picture complete!' })).toBeVisible();
+    if (failure === 'paint') {
+      await expect(action(page, 'Retry save')).toBeVisible();
+      await choose(action(page, 'Back to Daily'), touch);
+      await expect(action(page, 'Resume Daily')).toBeVisible();
+    } else {
+      await expect(page.getByRole('alert')).toContainText('Activity not saved');
+    }
+    await page.reload();
+
+    if (failure === 'paint') {
+      await expect(action(page, 'View Daily picture')).toHaveCount(0);
+      await expect(activity('Daily streak')).toHaveText('0 days');
+      await expect(activity('Pictures completed')).toHaveText('0');
+      await choose(action(page, 'Resume Daily'), touch);
+      await expect(progress(page)).toHaveText('2/3');
+      await fill(2);
+      await choose(action(page, 'Back to Daily'), touch);
+    }
+    await expect(activity('Daily streak')).toHaveText('1 day');
+    await expect(activity('Pictures completed')).toHaveText('1');
+    await choose(action(page, 'View Daily picture'), touch);
+    await expect(progress(page)).toHaveText('3/3');
+    await expect(finished(page)).toBeVisible();
+    await choose(action(page, 'Back to Daily'), touch);
+    await page.reload();
+    await expect(activity('Daily streak')).toHaveText('1 day');
+    await expect(activity('Pictures completed')).toHaveText('1');
+  });
+}
+
 for (const entry of sample.artworks.slice(1)) {
   test(`Studio catalog plays ${entry.id} in Solo, Studio and fresh Duel`, async ({ page }, info) => {
     const touch = info.project.name === 'touch';

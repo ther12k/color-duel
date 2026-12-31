@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, Bot, Check, Clock3, Sparkles } from 'lucide-react';
+import { jakartaDay } from '../../game/daily';
 import { advanceRound, newRound, roundScore, type Round, type RoundEvent, type RoundMode } from '../../game/round';
 import { albumIdentity, readPlayableSave, savePlayerAttempt } from '../../platform/album';
 import type { Artwork } from '../../types/game';
@@ -35,11 +36,17 @@ export function DuelGameScreen({ artwork, mode, start, dailyDay, onBack, onRepla
   const [notice, setNotice] = useState('');
   const [saveStatus, setSaveStatus] = useState(round.restored.length ? savedOnDevice : 'Guest play · progress stays on this device');
   const [needsReplacement, setNeedsReplacement] = useState(start === 'resume' && round.outcome === 'complete');
+  const dailyEligibility = useRef<boolean | undefined>(undefined);
 
   function persist(next: Round, replace = false) {
-    const slot = savePlayerAttempt(artwork, mode, { regionIds: [...next.restored, ...next.filled], customColors: next.paints }, replace, dailyDay);
+    const regionIds = [...next.restored, ...next.filled];
+    const complete = Boolean(next.outcome) && regionIds.length === next.regions.length;
+    // A storage retry after midnight should not change when the player finished.
+    if (dailyDay && complete) dailyEligibility.current ??= dailyDay === jakartaDay();
+    const slot = savePlayerAttempt(artwork, mode, { regionIds, customColors: next.paints }, replace, dailyDay, dailyEligibility.current);
     setSaveStatus(slot ? savedOnDevice : saveFailed);
     if (slot) setNeedsReplacement(slot === 'draft' && next.outcome === 'complete');
+    if (dailyDay && slot && complete) onComplete();
   }
 
   function dispatch(event: RoundEvent) {
@@ -51,7 +58,7 @@ export function DuelGameScreen({ artwork, mode, start, dailyDay, onBack, onRepla
     if (event.type !== 'fill' || (next.outcome && next.filled === previous.filled)) return;
     if (next.filled !== previous.filled || next.paints !== previous.paints) {
       persist(next);
-      if (next.outcome && next.restored.length + next.filled.length === next.regions.length) onComplete();
+      if (!dailyDay && next.outcome && next.restored.length + next.filled.length === next.regions.length) onComplete();
       setNotice('');
       setHint(null);
     } else if (next.mistakes !== previous.mistakes) {

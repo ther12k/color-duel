@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Bot, CalendarDays, Images, Paintbrush, Palette, Sparkles } from 'lucide-react';
 import type { CatalogEntry } from '../contracts/pack';
 import { DuelGameScreen, type StartKind } from './components/duel/DuelGameScreen';
@@ -6,8 +6,8 @@ import { dailyArtwork, jakartaDay } from './game/daily';
 import type { RoundMode } from './game/round';
 import { loadArtworkPack, loadArtworkPlayData } from './lib/artworkRepository';
 import { difficultyTier } from './lib/vectorArtwork';
-import { albumSaves } from './platform/album';
-import { progressKey, readDeviceProgress, saveProgressEvents, streaks, type ProgressEvent } from './platform/deviceProgress';
+import { albumSaves, dailySavePrefix } from './platform/album';
+import { progressKey, readDeviceProgress, saveProgressEvents, streaks, type ActivityEvent } from './platform/deviceProgress';
 import type { Artwork } from './types/game';
 
 const sections = [
@@ -41,7 +41,7 @@ export default function App() {
   const [today, setToday] = useState(() => jakartaDay());
   const [progress, setProgress] = useState(readDeviceProgress);
   const [activityFailed, setActivityFailed] = useState(false);
-  const activityQueue = useRef<ProgressEvent[]>([]);
+  const activityQueue = useRef<ActivityEvent[]>([]);
   const pending = useRef<AbortController | null>(null);
   const roundNumber = useRef(0);
   const [path, query] = route.split('?');
@@ -51,14 +51,14 @@ export default function App() {
   const chosen = id && entries.find((entry) => entry.id === id && (version === null || version === entry.version));
   const daily = dailyArtwork(entries, today);
   const dailySave = daily && albumSaves(daily, 'solo', today);
-  const dailyComplete = progress.dailyDays.includes(today) || dailySave?.finished;
+  const dailyComplete = dailySave?.finished;
   const streak = streaks(progress, today);
   const others = session ? entries.filter((entry) => entry.id !== session.artwork.id) : [];
   const nextArtwork = others.find((entry) => !progress.completedArtworks.includes(entry.id) && !albumSaves(entry, 'solo').draft)
     ?? others.find((entry) => !albumSaves(entry, 'solo').draft) ?? others[0];
   const resumeNext = nextArtwork && albumSaves(nextArtwork, 'solo').draft;
 
-  function flushActivity(event?: ProgressEvent) {
+  const flushActivity = useCallback((event?: ActivityEvent) => {
     if (event) activityQueue.current.push(event);
     const saved = saveProgressEvents(activityQueue.current);
     if (saved) {
@@ -66,7 +66,12 @@ export default function App() {
       setProgress(saved);
     }
     setActivityFailed(!saved);
-  }
+  }, []);
+
+  useEffect(() => {
+    // Recover when the app opens or the player leaves a round, even without queued activity.
+    if (!session) flushActivity();
+  }, [flushActivity, route, session]);
 
   function abandon() {
     pending.current?.abort();
@@ -90,7 +95,7 @@ export default function App() {
       timer = window.setTimeout(refreshDay, 60_000 - Date.now() % 60_000);
     };
     const refreshProgress = (event: StorageEvent) => {
-      if (event.key === null || event.key === progressKey || event.key.startsWith('color-duel:daily:')) setProgress(readDeviceProgress());
+      if (event.key === null || event.key === progressKey || event.key.startsWith(dailySavePrefix)) setProgress(readDeviceProgress());
     };
     refreshDay();
     window.addEventListener('focus', refreshDay);
@@ -184,8 +189,8 @@ export default function App() {
     </div></header>
     <main className={session ? 'app-main playing' : 'app-main'}>
       {session ? <DuelGameScreen key={session.number} {...session} onReplay={newRound} onBack={abandon}
-        onComplete={() => flushActivity({ type: 'complete', artwork: session.artwork.id,
-          dailyDay: session.dailyDay === jakartaDay() ? session.dailyDay : undefined })}
+        onComplete={() => flushActivity(session.dailyDay ? { type: 'daily-saved', dailyDay: session.dailyDay }
+          : { type: 'complete', artwork: session.artwork.id })}
         next={nextArtwork && { title: nextArtwork.title, loading, resume: Boolean(resumeNext),
           start: () => launch(nextArtwork, 'solo', resumeNext ? 'resume' : 'fresh', { next: true }) }} /> : <>
         {section === 'gallery' && <>
@@ -209,7 +214,7 @@ export default function App() {
               <p>Daily saves are separate from your Gallery pictures.</p>
               {dailyComplete ? <><p className="daily-complete">Today’s Daily is complete. Come back tomorrow for the next picture.</p>
                 <div className="action-row">
-                  {dailySave?.finished && <button className="action primary" disabled={loading} onClick={() => launch(daily, 'solo', 'view', { dailyDay: today })}>View Daily picture</button>}
+                  <button className="action primary" disabled={loading} onClick={() => launch(daily, 'solo', 'view', { dailyDay: today })}>View Daily picture</button>
                   <button className="action" onClick={() => navigate('/app/gallery')}>Explore Gallery</button>
                 </div></> : <button className="action primary" disabled={loading}
                 onClick={() => launch(daily, 'solo', dailySave?.draft ? 'resume' : 'fresh', { dailyDay: today })}>{dailySave?.draft ? 'Resume Daily' : 'Start Daily'}</button>}
