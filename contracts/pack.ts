@@ -7,7 +7,33 @@ const count = z.number().int().positive();
 const text = z.string().trim().min(1);
 const bounds = z.tuple([z.number(), z.number(), z.number(), z.number()]);
 const viewBox = bounds.refine(([, , width, height]) => width > 0 && height > 0);
-const path = z.string().regex(/^M[MLCQZ0-9eE.,+\s-]+$/);
+const commandSize = { M: 2, L: 2, C: 6, Q: 4, Z: 0 } as const;
+const svgNumber = /^[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[-+]?\d+)?/i;
+const path = z.string().refine((source) => {
+  if (!source.startsWith('M')) return false;
+  let offset = 0;
+  let size = 0;
+  let command = '';
+  let coordinates = 0;
+  let drawable = false;
+  for (const match of source.matchAll(/[MLCQZ]|[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][-+]?\d+)?/g)) {
+    if (!/^[,\s]*$/.test(source.slice(offset, match.index))) return false;
+    const token = match[0];
+    offset = match.index + token.length;
+    if (svgNumber.test(token)) {
+      if (!size || !Number.isFinite(Number(token))) return false;
+      coordinates++;
+      continue;
+    }
+    if (size && (!coordinates || coordinates % size !== 0)) return false;
+    drawable ||= size > 0 && (command !== 'M' || coordinates > size);
+    coordinates = 0;
+    command = token;
+    size = commandSize[token as keyof typeof commandSize];
+  }
+  drawable ||= size > 0 && (command !== 'M' || coordinates > size);
+  return drawable && (!size || coordinates > 0 && coordinates % size === 0) && /^[,\s]*$/.test(source.slice(offset));
+}, 'Expected absolute M/L/C/Q/Z path data');
 const fillRule = z.enum(['evenodd', 'nonzero']);
 const hex = z.string().regex(/^#[\da-f]{6}$/i);
 const tier = z.union([text, z.object({ rating: text })]);
@@ -36,7 +62,7 @@ export const manifestSchema = z.object({
   difficulty: tier.optional(), difficultyLabel: text.optional(), regionCount: count, paletteCount: count,
   exportKind: z.literal('runtime'),
   assets: z.object({ regions: z.literal('regions.json'), paint: z.literal('paint.json'), palette: z.literal('palette.json') }),
-  rendering: z.object({ geometrySchema: z.literal(2), labelMinScreenPx: z.number().positive().optional(), zoomRecommended: z.number().positive().optional() }),
+  rendering: z.object({ model: z.literal('vector-underpainting-with-region-masks'), geometrySchema: z.literal(2), labelMinScreenPx: z.number().positive().optional(), zoomRecommended: z.number().positive().optional() }),
   runtime: z.object({ leanGeometry: z.literal(true), contentHash: digest }),
   contentHash: digest,
 });
@@ -60,12 +86,21 @@ export const paletteSchema = z.array(z.object({
 const paintPath = z.object({
   d: path, z: z.number().optional(), fill: z.union([hex, z.literal('none'), z.string().regex(/^url\(#[a-zA-Z0-9_-]+\)$/)]),
   fillRule: fillRule.optional(), stroke: z.union([hex, z.literal('none')]).optional(), strokeWidth: z.number().nonnegative().optional(),
-  opacity: unit.optional(), fillOpacity: unit.optional(), strokeOpacity: unit.optional(), shapeId: z.string().optional(), objectId: z.string().optional(),
+  opacity: unit.optional(), fillOpacity: unit.optional(), strokeOpacity: unit.optional(), shapeId: z.string().optional(), objectId: z.string().optional(), filled: z.boolean().optional(),
 }).strict();
+const gradientBase = z.object({
+  id, ref: z.string().optional(), units: z.enum(['userSpaceOnUse', 'objectBoundingBox']),
+  stops: z.array(stop.extend({ opacity: unit.optional() })).min(2),
+});
+const gradient = z.discriminatedUnion('type', [
+  gradientBase.extend({ type: z.literal('linear'), x1: z.number(), y1: z.number(), x2: z.number(), y2: z.number() }).strict(),
+  gradientBase.extend({ type: z.literal('radial'), cx: z.number(), cy: z.number(), r: z.number().positive(), fx: z.number().optional(), fy: z.number().optional() }).strict(),
+]);
 export const paintSchema = z.object({
   schemaVersion: z.literal(2), artworkId: id, viewBox,
-  paths: z.array(paintPath).min(1), inkPaths: z.array(paintPath), gradients: z.array(z.unknown()),
+  paths: z.array(paintPath).min(1), inkPaths: z.array(paintPath).default([]), gradients: z.array(gradient).default([]),
 });
+export type SourceGradient = z.infer<typeof gradient>;
 
 export function assertUnique(values: readonly (string | number)[], name: string) {
   if (new Set(values).size !== values.length) throw new Error(`Duplicate ${name}`);
@@ -110,6 +145,9 @@ export async function readPack(entry: CatalogEntry, files: PackBytes, { shipping
   if (shipping && (paint.gradients.length || paint.inkPaths.length || paint.paths.some((shape) => shape.fill.startsWith('url(')))) {
     throw new Error('Only visually qualified solid runtime paint ships in slice 1');
   }
+  assertUnique(paint.gradients.map(({ id }) => id), 'gradient ID');
+  const gradients = new Set(paint.gradients.map(({ id }) => `url(#${id})`));
+  if ([...paint.paths, ...paint.inkPaths].some(({ fill }) => fill.startsWith('url(') && !gradients.has(fill))) throw new Error('Unknown paint gradient');
   if (buildCard(geometry) !== new TextDecoder().decode(files['card-lineart.svg'])) throw new Error('Missing or stale line-art card');
   const runtimeHash = await sha256([files['regions.json'], files['paint.json'], files['palette.json']]);
   if ([entry.contentHash, manifest.runtime.contentHash, manifest.contentHash].some((hash) => hash !== runtimeHash)) throw new Error('Runtime digest mismatch');

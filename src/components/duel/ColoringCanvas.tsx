@@ -2,7 +2,7 @@ import { useState, useRef, useEffect, useMemo, MouseEvent, TouchEvent, WheelEven
 import { Artwork, ArtworkRegion, GameMode } from '../../types/game';
 import { cn } from '../../lib/utils';
 import { finishedFillFor } from '../../lib/paints';
-import { ArtworkGradientDefs, ArtworkDetailLines, ArtworkDecorations } from '../common/ArtworkPaint';
+import { ArtworkGradientDefs, ArtworkDetailLines, ArtworkDecorations, ArtworkSourcePaths } from '../common/ArtworkPaint';
 import { ZoomIn, ZoomOut, RotateCcw, Crosshair, Sparkles } from 'lucide-react';
 
 // Bare number sizing (reference style — no badge circle). Assets authored in
@@ -44,12 +44,13 @@ export function ColoringCanvas({
   onSelectColor,
   onZoomChange,
 }: ColoringCanvasProps) {
-  const containerRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<SVGSVGElement>(null);
 
   // Pan offset in SVG coordinate units (0..500)
   const [pan, setPan] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
   const [isDragging, setIsDragging] = useState(false);
   const dragStartRef = useRef<{ clientX: number; clientY: number; panX: number; panY: number } | null>(null);
+  const didDrag = useRef(false);
   const [showRadarPing, setShowRadarPing] = useState(false);
 
   const isMemoryMode = mode === 'memory-duel';
@@ -108,9 +109,10 @@ export function ColoringCanvas({
     Math.min(rect.width / viewWidth, rect.height / viewHeight);
 
   const handleMouseMove = (e: MouseEvent<HTMLDivElement>) => {
-    if (!isDragging || !dragStartRef.current || !containerRef.current) return;
-    const rect = containerRef.current.getBoundingClientRect();
+    if (!isDragging || !dragStartRef.current || !canvasRef.current) return;
+    const rect = canvasRef.current.getBoundingClientRect();
     const scale = dragScale(rect);
+    if (Math.hypot(e.clientX - dragStartRef.current.clientX, e.clientY - dragStartRef.current.clientY) > 5) didDrag.current = true;
     const deltaX = (e.clientX - dragStartRef.current.clientX) / scale;
     const deltaY = (e.clientY - dragStartRef.current.clientY) / scale;
 
@@ -138,9 +140,10 @@ export function ColoringCanvas({
   };
 
   const handleTouchMove = (e: TouchEvent<HTMLDivElement>) => {
-    if (!isDragging || !dragStartRef.current || !containerRef.current || e.touches.length !== 1) return;
+    if (!isDragging || !dragStartRef.current || !canvasRef.current || e.touches.length !== 1) return;
     const touch = e.touches[0];
-    const rect = containerRef.current.getBoundingClientRect();
+    if (Math.hypot(touch.clientX - dragStartRef.current.clientX, touch.clientY - dragStartRef.current.clientY) > 5) didDrag.current = true;
+    const rect = canvasRef.current.getBoundingClientRect();
     const scale = dragScale(rect);
     const deltaX = (touch.clientX - dragStartRef.current.clientX) / scale;
     const deltaY = (touch.clientY - dragStartRef.current.clientY) / scale;
@@ -185,7 +188,7 @@ export function ColoringCanvas({
       );
       if (nextZoom === currentZoom) return;
 
-      const rect = containerRef.current?.getBoundingClientRect();
+      const rect = canvasRef.current?.getBoundingClientRect();
       if (rect) {
         // Map the pointer onto the letterboxed square the viewBox actually
         // renders into (centered when the container is wider/taller than it).
@@ -212,7 +215,7 @@ export function ColoringCanvas({
   };
 
   useEffect(() => {
-    const el = containerRef.current;
+    const el = canvasRef.current;
     if (!el) return;
     const handler = (ev: WheelEvent) => wheelZoomRef.current(ev as unknown as ReactWheelEvent<HTMLDivElement>);
     el.addEventListener('wheel', handler, { passive: false });
@@ -350,8 +353,8 @@ export function ColoringCanvas({
   // Zoom-gated labels (detailed pack): a number shows only once its on-screen
   // height reaches the pack's readability floor; the matching-color highlight
   // stays visible regardless.
-  const elWidth = containerRef.current?.clientWidth ?? 440;
-  const elHeight = containerRef.current?.clientHeight ?? 440;
+  const elWidth = canvasRef.current?.clientWidth ?? 440;
+  const elHeight = canvasRef.current?.clientHeight ?? 440;
   const containerPx = Math.min(elWidth, elHeight);
   const fitScale = artwork.fitParams?.scale ?? 1;
   const cssPerArtworkUnit = (containerPx * currentZoom * fitScale) / BASE_SIZE;
@@ -366,16 +369,18 @@ export function ColoringCanvas({
 
   return (
     <div
-      ref={containerRef}
       onMouseDown={handleMouseDown}
+      onPointerDownCapture={() => { didDrag.current = false; }}
+      onClickCapture={(event) => { if (didDrag.current) event.stopPropagation(); }}
       onMouseMove={handleMouseMove}
       onMouseUp={handleMouseUp}
       onMouseLeave={handleMouseUp}
       onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}
+      onTouchCancel={handleTouchEnd}
       className={cn(
-        'relative w-full h-full bg-white rounded-3xl overflow-hidden border border-slate-200/70 shadow-sm flex items-center justify-center select-none touch-none',
+        'relative w-full h-full bg-white rounded-3xl overflow-hidden border border-slate-200/70 shadow-sm flex flex-col items-center select-none touch-none',
         currentZoom > 1 ? (isDragging ? 'cursor-grabbing' : 'cursor-grab') : 'cursor-pointer'
       )}
     >
@@ -413,7 +418,7 @@ export function ColoringCanvas({
       )}
 
       {/* Floating On-Canvas Zoom & Radar Controls (Bottom Right) */}
-      <div className="absolute bottom-2.5 right-2.5 z-20 flex items-center gap-1 bg-white/95 backdrop-blur-md p-1 rounded-full border border-slate-200/80 shadow-md text-slate-700">
+      <div className="mt-2 mr-2 z-20 flex self-end shrink-0 items-center gap-1 bg-white p-1 rounded-full border border-slate-200/80 text-slate-700">
         {/* Radar Locate Button */}
         <button
           type="button"
@@ -429,6 +434,7 @@ export function ColoringCanvas({
           type="button"
           disabled={currentZoom <= 1}
           onClick={() => setZoom(Math.max(1, currentZoom - 0.8))}
+          aria-label="Zoom out"
           className="w-7 h-7 rounded-full hover:bg-slate-100 disabled:opacity-30 disabled:cursor-not-allowed flex items-center justify-center transition-transform active:scale-90 cursor-pointer"
         >
           <ZoomOut className="w-3.5 h-3.5" />
@@ -453,6 +459,7 @@ export function ColoringCanvas({
           type="button"
           disabled={currentZoom >= maxZoom}
           onClick={() => setZoom(Math.min(maxZoom, currentZoom + 0.8))}
+          aria-label="Zoom in"
           className="w-7 h-7 rounded-full hover:bg-slate-100 disabled:opacity-30 disabled:cursor-not-allowed flex items-center justify-center transition-transform active:scale-90 cursor-pointer"
         >
           <ZoomIn className="w-3.5 h-3.5" />
@@ -470,7 +477,7 @@ export function ColoringCanvas({
 
       {/* Mini Viewport Indicator (Bottom Left) when zoomed in */}
       {currentZoom > 1 && (
-        <div className="absolute bottom-2.5 left-2.5 z-20 pointer-events-none bg-white/95 backdrop-blur-xs p-1 rounded-lg border border-slate-200/80 shadow-sm">
+        <div className="absolute top-2 left-2.5 z-20 pointer-events-none bg-white/95 p-1 rounded-lg border border-slate-200/80">
           <div className="relative w-8 h-8 bg-slate-100 rounded border border-slate-300">
             <div
               className="absolute border-2 border-teal-500 bg-teal-500/20 rounded-xs"
@@ -487,8 +494,9 @@ export function ColoringCanvas({
 
       {/* Primary SVG Canvas */}
       <svg
+        ref={canvasRef}
         viewBox={activeViewBox}
-        className="w-full h-full transition-all duration-75 ease-out select-none"
+        className="w-full min-h-0 flex-1 transition-all duration-75 ease-out select-none"
       >
         <defs>
           <filter id="box-glow" x="-30%" y="-30%" width="160%" height="160%">
@@ -529,13 +537,7 @@ export function ColoringCanvas({
         <g transform={artwork.fitTransform}>
         {/* 2. Vector Underpainting (detailed pack): the finished painting, drawn
             once below the masks. Completed regions reveal exactly this. */}
-        {artwork.underpainting && (
-          <g pointerEvents="none">
-            {artwork.underpainting.paths.map((p, i) => (
-              <path key={`up-${i}`} d={p.d} fill={p.fill} fillRule={p.fillRule} />
-            ))}
-          </g>
-        )}
+        <ArtworkSourcePaths artwork={artwork} paths={artwork.underpainting?.paths} />
 
         {/* 3. Region Masks & Tappable Paths */}
         {decoratedRegions.map(
@@ -576,13 +578,11 @@ export function ColoringCanvas({
 
         {/* 3b. Source Ink Layer (detailed pack): linework above the masks so
                completed regions keep their crisp outlines. */}
-        {artwork.underpainting && artwork.underpainting.inkPaths.length > 0 && (
-          <g pointerEvents="none">
-            {artwork.underpainting.inkPaths.map((p, i) => (
-              <path key={`ink-${i}`} d={p.d} fill={p.fill} fillRule={p.fillRule} />
-            ))}
-          </g>
-        )}
+        <ArtworkSourcePaths artwork={artwork} paths={artwork.underpainting?.inkPaths} />
+
+        {artwork.artworkEdges?.length ? <g pointerEvents="none" fill="none" stroke="#475569" strokeWidth="1">
+          {artwork.artworkEdges.map((edge) => <path key={edge.id} d={edge.d} vectorEffect="non-scaling-stroke" />)}
+        </g> : null}
 
         {/* 4. Precolored Decorative Shapes (always finished paint, not tappable) */}
         <ArtworkDecorations artwork={artwork} />

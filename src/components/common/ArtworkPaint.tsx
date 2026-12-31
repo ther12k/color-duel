@@ -1,4 +1,4 @@
-import { Artwork } from '../../types/game';
+import { Artwork, UnderpaintingPath } from '../../types/game';
 import { paintIdFor, finishedFillFor } from '../../lib/paints';
 
 /**
@@ -17,8 +17,36 @@ export function ArtworkGradientDefs({ artwork }: { artwork: Artwork }) {
             ))}
           </linearGradient>
         ))}
+      {artwork.underpainting?.gradients?.map((gradient) => {
+        const id = `${artwork.id}-source-${gradient.id}`;
+        const stops = gradient.stops.map((stop, index) => <stop key={index} offset={stop.offset} stopColor={stop.color} stopOpacity={stop.opacity} />);
+        return gradient.type === 'linear'
+          ? <linearGradient key={id} id={id} gradientUnits={gradient.units} x1={gradient.x1} y1={gradient.y1} x2={gradient.x2} y2={gradient.y2}>{stops}</linearGradient>
+          : <radialGradient key={id} id={id} gradientUnits={gradient.units} cx={gradient.cx} cy={gradient.cy} r={gradient.r} fx={gradient.fx} fy={gradient.fy}>{stops}</radialGradient>;
+      })}
     </>
   );
+}
+
+export function ArtworkSourcePaths({ artwork, paths }: { artwork: Artwork; paths?: UnderpaintingPath[] }) {
+  if (!paths?.length) return null;
+  return <g pointerEvents="none">{paths.map((shape, index) => {
+    const fill = shape.fill.replace(/^url\(#/, `url(#${artwork.id}-source-`);
+    return <path key={index} d={shape.d} fill={shape.filled === false ? 'none' : fill}
+      fillRule={shape.fillRule ?? 'evenodd'} opacity={shape.opacity} fillOpacity={shape.fillOpacity}
+      stroke={shape.stroke ?? (shape.filled === false ? fill : undefined)} strokeWidth={shape.strokeWidth}
+      strokeOpacity={shape.strokeOpacity} strokeLinecap="round" strokeLinejoin="round" />;
+  })}</g>;
+}
+
+export function ArtworkReveal({ artwork, customColors = {} }: { artwork: Artwork; customColors?: Record<string, string> }) {
+  return <svg className="art-reveal" viewBox={artwork.viewBox} role="img" aria-label={`Finished ${artwork.title}`}>
+    <rect width="100%" height="100%" fill="white" />
+    <defs><ArtworkGradientDefs artwork={artwork} /></defs>
+    <ArtworkSourcePaths artwork={artwork} paths={artwork.underpainting?.paths} />
+    {artwork.regions.map((region) => customColors[region.id] && <path key={region.id} d={region.path} fillRule={region.fillRule} fill={customColors[region.id]} />)}
+    <ArtworkSourcePaths artwork={artwork} paths={artwork.underpainting?.inkPaths} />
+  </svg>;
 }
 
 /**
