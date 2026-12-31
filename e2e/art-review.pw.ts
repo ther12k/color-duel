@@ -5,7 +5,10 @@ import { dailyArtwork, jakartaDay } from '../src/game/daily';
 
 const action = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
 const progress = (page: Page) => page.getByTestId('player-progress');
-const newHardIds = new Set(['mandala-garden', 'lantern-night-market', 'coral-reef-city']);
+const heldHardIds = new Set([
+  'mandala-garden', 'lantern-night-market', 'coral-reef-city',
+  'clockwork-city', 'jungle-temple-ruins', 'galaxy-garden-observatory',
+]);
 
 async function choose(locator: Locator, touch: boolean) {
   if (touch) await locator.tap();
@@ -68,9 +71,10 @@ test('review Gallery serves all held cards and the base collection', async ({ pa
   await capture(page, info, 'sunburst-gallery');
 });
 
-test('the three new packs are Hard and stay out of the short Daily rotation', () => {
-  const hard = review.artworks.filter(({ id }) => newHardIds.has(id));
-  expect(new Set(hard.map(({ id }) => id))).toEqual(newHardIds);
+test('the six dense Hard packs stay out of the default catalog and short Daily rotation', () => {
+  const hard = review.artworks.filter(({ id }) => heldHardIds.has(id));
+  expect(new Set(hard.map(({ id }) => id))).toEqual(heldHardIds);
+  expect(base.artworks.filter(({ id }) => heldHardIds.has(id))).toEqual([]);
   for (const entry of hard) {
     expect(entry.difficulty).toBe('hard');
     expect(entry.regionCount).toBeGreaterThanOrEqual(250);
@@ -90,7 +94,7 @@ for (const entry of review.artworks) {
     const touch = info.project.name === 'touch';
     await page.goto('/');
     const card = page.locator('.art-card').filter({ has: page.getByRole('heading', { name: entry.title, exact: true }) });
-    if (newHardIds.has(entry.id)) {
+    if (heldHardIds.has(entry.id)) {
       await expect(card.getByText(`hard · ${entry.regionCount} regions · ${entry.paletteCount} colors`, { exact: true })).toBeVisible();
     }
     await choose(card, touch);
@@ -102,7 +106,7 @@ for (const entry of review.artworks) {
       await expect(progress(page)).toHaveText(`1/${entry.regionCount}`);
       if (mode === 'Smart Duel') await expect(page.getByTestId('player-score')).toHaveText('10');
       await capture(page, info, `${entry.id}-${mode.toLowerCase().replace(' ', '-')}`);
-      if (newHardIds.has(entry.id) && mode === 'Solo') {
+      if (heldHardIds.has(entry.id) && mode === 'Solo') {
         for (let step = 0; step < 3; step++) await choose(action(page, 'Zoom in'), touch);
         await expect(action(page, '3.4x')).toBeVisible();
         await capture(page, info, `${entry.id}-solo-detail`, page.locator('.canvas-board'));

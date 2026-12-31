@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "revision": "sunburst-review-2",
+  "revision": "sunburst-review-3",
   "artworks": [
     {
       "id": "sunburst-treehouse",
@@ -105,6 +105,45 @@
       "releaseHash": "b67f3dcfaa285b12ff5f13c5ea20a655a0c90eac02a70f1e2fcad6cf55681a45",
       "manifest": "/artworks/coral-reef-city/0.1.0/artwork.json",
       "thumbnail": "/artworks/coral-reef-city/0.1.0/card-lineart.svg"
+    },
+    {
+      "id": "clockwork-city",
+      "version": "0.1.0",
+      "title": "Clockwork City",
+      "category": "Studio",
+      "difficulty": "hard",
+      "regionCount": 340,
+      "paletteCount": 16,
+      "contentHash": "a21d49a17d9e5a3008a8d977004976698fe090f8c611b428ad7018e9f2b95357",
+      "releaseHash": "29cac98b5d1551e527bb315f983cc4980002ab4c20b8086e719f8b607315cdf8",
+      "manifest": "/artworks/clockwork-city/0.1.0/artwork.json",
+      "thumbnail": "/artworks/clockwork-city/0.1.0/card-lineart.svg"
+    },
+    {
+      "id": "jungle-temple-ruins",
+      "version": "0.1.0",
+      "title": "Jungle Temple Ruins",
+      "category": "Studio",
+      "difficulty": "hard",
+      "regionCount": 286,
+      "paletteCount": 16,
+      "contentHash": "32633ab64e6ab7296645aa00a4d03c82a8b10e87a7420f11a8917fb53352770b",
+      "releaseHash": "fe98ca08607beefbfe9e55f2ccaa92ba9441b0e31c98873b09d331fdef131cc4",
+      "manifest": "/artworks/jungle-temple-ruins/0.1.0/artwork.json",
+      "thumbnail": "/artworks/jungle-temple-ruins/0.1.0/card-lineart.svg"
+    },
+    {
+      "id": "galaxy-garden-observatory",
+      "version": "0.1.0",
+      "title": "Galaxy Garden Observatory",
+      "category": "Studio",
+      "difficulty": "hard",
+      "regionCount": 298,
+      "paletteCount": 16,
+      "contentHash": "8486e29147ebbc3e37a52908813d8bc5440d2e0d8388ea1b42d0b828de4c415b",
+      "releaseHash": "18f05c1763f9f7d11552bf33deaa0169a6d690e7987d4b9ad52c8778f93411e3",
+      "manifest": "/artworks/galaxy-garden-observatory/0.1.0/artwork.json",
+      "thumbnail": "/artworks/galaxy-garden-observatory/0.1.0/card-lineart.svg"
     }
   ]
 }

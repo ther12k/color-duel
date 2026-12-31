@@ -2,7 +2,7 @@
 
 ## Sunburst review candidate
 
-**HOLD — no deployment, public game release, ads, or store distribution.** This development-only candidate follows the Oracle brief for [issue #3](https://github.com/ther12k/color-duel/issues/3). The production catalog is unchanged. Only `build:art-review` and `start:art-review` expose these packs, in a separate local build. PR #4 has landed; keep PR #5 draft pending Rizky's visual approval, exact-head Astra ≥95, Dot review and green CI. The publication hold also requires separate rights clearance.
+**HOLD — no deployment, public game release, ads, or store distribution.** This development-only candidate follows the Oracle brief for [issue #3](https://github.com/ther12k/color-duel/issues/3). The production catalog is unchanged. Only `build:art-review` and `start:art-review` expose these packs, in a separate local build. PR #5 has landed; its Hard follow-up stays draft pending Rizky's visual approval, exact-head Astra ≥95, Dot review and green CI. The publication hold also requires separate rights clearance.
 
 Oracle's local 9router accepted five `/v1/images/generations` requests addressed to `cx/gpt-image-2.6-sunburst` (requested `1024x1024`, `n=1`; actual PNGs are `1254×1254`). The response did not declare a `model` or return a revised prompt, so the recorded model is the requested router alias, not an independently verified backend identifier. The five manifests linked below preserve the exact submitted prompt, UTC receipt time, original master SHA-256, and compilation parameters in `provenance` and `generation.settings`. Sources and original Studio exports are retained on Oracle under `~/color-duel-playable/generated/`; raw PNGs and authoring projects are not in the game build.
 
@@ -17,7 +17,7 @@ Oracle's local 9router accepted five `/v1/images/generations` requests addressed
 - The supplied test treehouse (`6598f66741afb14620a12cd025cd4e772e7b3fd64ed7f48649a656be9c8bac68`) was assessed and compiled. It rated Medium (102–103 regions across both backends), so it was not selected for the Easy slot. The simpler selected treehouse is a fresh generation, not a down-labeled test pack.
 - Each selected master went through `compile_image`, `validate_artwork.py`, `make_export(..., include_authoring=False)`, and the Studio adapter check at [`a7eaedbb792fd329033aede1cb5d81c51cc0228e`](https://github.com/ther12k/arwork-studio/tree/a7eaedbb792fd329033aede1cb5d81c51cc0228e/mini-services/color-duel-studio). The four lean JSON files per pack are byte-identical to the runtime ZIP. `buildCard` derives the fifth file; the [review catalog](../art-review/artworks/catalog.json) pins the lean and distribution digests. Both the default and review build validate and stage only catalog-listed assets, then write the catalog last.
 - The working edge is 512 px. The four spline builds retain Studio warnings for automatic, non-semantic segmentation (and small in-tolerance boundary deviations on Reef, Garden and City). The new treehouse failed strict spline partition QA; its exact `polygon-legacy` rebuild passed without relaxed tolerances. [Studio topology bug #3](https://github.com/ther12k/arwork-studio/issues/3) tracks the rejected build. [Studio SVG bug #2](https://github.com/ther12k/arwork-studio/issues/2) tracks the standalone paint/ink fill-rule mismatch. For visual approval, use the game-rendered finished screenshots plus the [generated master contact sheet](../art-review/sunburst-masters.jpg), not the faulty standalone colored/numbered SVG defaults. Automatic QA does not measure full playability or approve visual quality; check vector texture, outline and gameplay-cell alignment, and readability at phone size.
-- Gallery exposes all eight review packs. The unchanged short Daily rule (≤60 regions) includes only Sunburst Treehouse Village and Alpine Cabin from the review catalog. All eight are playable in Solo, Studio and local Smart Duel.
+- Gallery exposes all eleven review packs. The unchanged short Daily rule (≤60 regions) includes only Sunburst Treehouse Village and Alpine Cabin from the review catalog. All eleven are playable in Solo, Studio and local Smart Duel.
 
 ### Hard-level follow-up
 
@@ -30,6 +30,20 @@ Three fresh generations used the same requested router alias, size, and image co
 | [Coral Reef City](../art-review/artworks/coral-reef-city/0.1.0/artwork.json) | Hard (63.9) | 252 / 16 | 2026-12-31 18:48:43 | `4f4ebbf9328a1c73efbf29d7c1f92fe7d982b439742e96ddfeac579733b389a5` |
 
 Each selected pack uses a 640 px working edge and passed the same Studio compiler, separate bundle validator, runtime export, and adapter mount as the original five. Mandala Garden uses spline fitting with a larger minimum label radius than the first, Master-rated draft. The Night Market and Reef City spline attempts exceeded the overlap limit; the built-in exact pixel-edge backend passed without relaxing QA. As with the first batch, these automatically inferred regions can depart from the generated outlines. The ratings are Studio estimates, not completed playtests. Review the master sheet alongside the game-rendered full board, zoomed detail and finished image on desktop and touch before approving.
+
+### Second Hard batch
+
+Three fresh Sunburst requests through Oracle's local 9router specified `cx/gpt-image-2.6-sunburst`, `1024x1024` and `n=1`. The response supplied `1254×1254` PNGs but no model identifier or revised prompt; the manifests record the requested alias and exact submitted prompts. The [master contact sheet](../art-review/sunburst-hard2-masters.jpg) shows Clockwork City, Jungle Temple Ruins, and Galaxy Garden Observatory from left to right. The source PNGs, request receipts, Studio builds, validation and export evidence are retained on Oracle in `~/color-duel-playable/generated/hard2/`.
+
+| Review pack (manifest and prompt) | Studio rating | Regions / colors | Generation receipt (UTC) | Master SHA-256 |
+| --- | --- | --- | --- | --- |
+| [Clockwork City](../art-review/artworks/clockwork-city/0.1.0/artwork.json) | Hard (74.0) | 340 / 16 | 2026-12-31 19:32:31 | `abf2c8cc052fcdbbaa03989b7c5c5d5016120054384c40adfff944e671ef3281` |
+| [Jungle Temple Ruins](../art-review/artworks/jungle-temple-ruins/0.1.0/artwork.json) | Hard (64.1) | 286 / 16 | 2026-12-31 19:32:47 | `ec816bb9f4c99de55128c0d3147d9c9be7f1e7ab70481914684c510b23b02561` |
+| [Galaxy Garden Observatory](../art-review/artworks/galaxy-garden-observatory/0.1.0/artwork.json) | Hard (60.0) | 298 / 16 | 2026-12-31 19:32:27 | `91ffc086f0ceba73912e0f434fe3d266f2f308c2c939ab2d403a271804fd22b0` |
+
+All three use the Studio revision and validation/export pipeline documented above. Jungle Temple Ruins uses spline fitting at a 640 px working edge. The two other masters use the 720 px exact pixel-edge backend with tighter clustering after their initial builds failed Studio partition QA or missed the region target. No QA thresholds changed. The game-rendered finished and zoomed screenshots are the visual review reference; the count and rating do not establish that every cell is easy to tap at phone fit size.
+
+This batch is stacked on PR #5 at `69b1eab` and changes neither its eight packs nor the default collection. These three drafts are not eligible for short Daily. Keep the follow-up draft pending Rizky's human visual approval, exact-head Astra ≥95 and Dot review with green CI. The deployment, publication and ads hold remains in force.
 
 ## Slice 2
 
