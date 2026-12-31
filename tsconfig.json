@@ -5,12 +5,14 @@
     "useDefineForClassFields": false,
     "module": "ESNext",
     "lib": [
-      "ES2022",
+      "ES2024",
       "DOM",
       "DOM.Iterable"
     ],
     "skipLibCheck": true,
     "moduleResolution": "bundler",
+    "customConditions": ["bun"],
+    "types": ["bun", "node", "vite/client"],
     "isolatedModules": true,
     "moduleDetection": "force",
     "allowJs": true,
