@@ -62,3 +62,4 @@ jobs:
             test-results/
             playwright-report/
             art-review/sunburst-masters.jpg
+            art-review/sunburst-hard-masters.jpg

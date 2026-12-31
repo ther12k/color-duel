@@ -1,0 +1,106 @@
+{
+  "schemaVersion": 1,
+  "format": "color-duel-detailed-vector-1",
+  "id": "coral-reef-city",
+  "version": "0.1.0",
+  "title": "Coral Reef City",
+  "description": "Curve-preserving vector-region draft. Masters are curved SVG paths; flattened rings are derived approximations.",
+  "category": "Studio",
+  "viewBox": [
+    0,
+    0,
+    640,
+    640
+  ],
+  "difficulty": {
+    "rating": "hard",
+    "score": 63.9,
+    "metrics": {
+      "regionCount": 252,
+      "medianRegionArea": 726.5,
+      "tinyRegionPct": 0.2302,
+      "requiredZoom": 5.76,
+      "labelClearance": "tight",
+      "paletteAmbiguity": "high",
+      "paletteGroups": 16,
+      "avgNeighbors": 4.563,
+      "subdivisionEdges": 0,
+      "objectDensity": 6.152
+    }
+  },
+  "difficultyValidatedByPlaytest": false,
+  "regionCount": 252,
+  "paletteCount": 16,
+  "objectGroups": [],
+  "assets": {
+    "regions": "regions.json",
+    "palette": "palette.json",
+    "paint": "paint.json"
+  },
+  "rendering": {
+    "model": "vector-underpainting-with-region-masks",
+    "fillRule": "evenodd",
+    "decorationsArePrecolored": true,
+    "labelMinScreenPx": 9,
+    "zoomRecommended": 8,
+    "geometrySchema": 2,
+    "masterNote": "regions[*].master.d holds authoritative curved path commands; rings are derived at the documented tolerance."
+  },
+  "generation": {
+    "settings": {
+      "target_regions": 325,
+      "palette_colors": 16,
+      "paint_colors": 24,
+      "max_edge": 640,
+      "compactness": 2.0,
+      "min_region_pixels": 48,
+      "min_label_radius": 5.2,
+      "ink_threshold": 40,
+      "backend": "polygon-legacy",
+      "curve_tolerance": 1.0,
+      "corner_angle_deg": 60.0,
+      "auto_subdivide": false
+    },
+    "sourcePixels": [
+      1254,
+      1254
+    ],
+    "workingPixels": [
+      640,
+      640
+    ],
+    "algorithm": "SLIC + adjacent-small-region merge + exact pixel-edge polygonization (legacy pre-upgrade tracer)",
+    "rasterizedMaster": false
+  },
+  "provenance": {
+    "masterOrigin": "AI-generated raster",
+    "model": "cx/gpt-image-2.6-sunburst",
+    "prompt": "Create one square original HARD paint-by-number illustration of a detailed fantasy coral reef city: an underwater metropolis of sea-shell towers and coral houses, terraced over a brightly colored reef. A grand scallop-shell palace and a coral arch anchor the center; building silhouettes remain readable with clear dark-teal open-water separation. Spiral shell rooftops, tiered platforms, shell windows, a pair of tiled bridges, and groups of original little tropical fish populate the middle distance. Broad foreground branches, fan coral, seaweed leaves, and stepping-stone shells frame the city. Build about 325 distinct closed color compartments using broad shell panels, divided window panes, repeating chunky coral lobes, simple two-to-four-part fish, chunky bridge tiles and layered plants distributed throughout the composition. Most compartments should be at least 16\u201324 pixels wide at 1024. Strong near-black teal closed outlines 4\u20136 pixels at 1024; sharp smooth contours; neighboring cells have distinctly different flat matte colors. Limited harmonious tropical palette of coral, red-orange, gold, rose, violet, indigo, turquoise, mint, deep teal and light sand. No shading, light rays, glow, gradients, textures, speckles, hairline hatching, lettering, numbers, signature, logos, watermarks or existing copyrighted characters. Show just the original, fully flat-colored finished illustration, no presentation mockup.",
+    "generatedAtUtc": "2026-12-31T18:48:43+00:00",
+    "masterSha256": "4f4ebbf9328a1c73efbf29d7c1f92fe7d982b439742e96ddfeac579733b389a5",
+    "segmentDensity": 3.6,
+    "colorMergeDeltaE": 13.5
+  },
+  "objectsCount": 0,
+  "contentHash": "fbf0dadcdabfa3a274d19aef37a754a86bf3c2993abadc5bbb0fbc05a5fffd64",
+  "qa": {
+    "status": "draft-needs-human-review",
+    "passedGeometryChecks": true,
+    "humanReviewed": false
+  },
+  "checksums": {
+    "regions.json": "2246af6e6cbc00f09e8573c5e76c7aa98e1b6f32dc220a01a7b5c9ec11f12f67",
+    "palette.json": "1592eb863d45ac8e8b4c96fcdd60e51bc47bba80fe5662d795fa61a11289a373",
+    "paint.json": "01ae9096a3f4c5ce5d30951718bc00fc06395fa85c8b0dfe236700dad3a73a6e",
+    "colored.svg": "cbdeb8086387056909799bb1c375d1bd8bcdc39526a2474f2642233dd49a71a2",
+    "numbered.svg": "9b2eb41c353c0530725e255aaabf0560bf361b0dc379c202b661295adedf45ea",
+    "linework.svg": "d3219e7b319854ad73f30bf49bab2f6595e93097008c2ae716686de8deb389df",
+    "ink.svg": "5ba3f7ff904a6d64039e383f399f911cc91b443c6a62eba8de1cf8be60b8f9fc"
+  },
+  "exportKind": "runtime",
+  "runtime": {
+    "contract": "detailed-vector schema 2 (curves, gradients, per-region fill rules)",
+    "leanGeometry": true,
+    "contentHash": "fbf0dadcdabfa3a274d19aef37a754a86bf3c2993abadc5bbb0fbc05a5fffd64"
+  }
+}

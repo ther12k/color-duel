@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "revision": "sunburst-review-1",
+  "revision": "sunburst-review-2",
   "artworks": [
     {
       "id": "sunburst-treehouse",
@@ -66,6 +66,45 @@
       "releaseHash": "e1a6a7d59c9ccea93625f2a31eb343aa414b3972266ce0b480eb234ea2d1251f",
       "manifest": "/artworks/city-park/0.1.0/artwork.json",
       "thumbnail": "/artworks/city-park/0.1.0/card-lineart.svg"
+    },
+    {
+      "id": "mandala-garden",
+      "version": "0.1.0",
+      "title": "Mandala Garden",
+      "category": "Studio",
+      "difficulty": "hard",
+      "regionCount": 276,
+      "paletteCount": 16,
+      "contentHash": "ba2d9985f6bc2373fb2accfbde680370481d851b13ece10a639acdf2a341709f",
+      "releaseHash": "921eae3c8a10d1999377c7cd6fd3df6d34e87c13b010aa0a3b957179e246203b",
+      "manifest": "/artworks/mandala-garden/0.1.0/artwork.json",
+      "thumbnail": "/artworks/mandala-garden/0.1.0/card-lineart.svg"
+    },
+    {
+      "id": "lantern-night-market",
+      "version": "0.1.0",
+      "title": "Lantern Night Market",
+      "category": "Studio",
+      "difficulty": "hard",
+      "regionCount": 321,
+      "paletteCount": 16,
+      "contentHash": "25b9b12dc96a37e0bb264afd87a36b46486b69214a31b12595740dd2e04de329",
+      "releaseHash": "9c5d8291a7e3b9fd432c9e3a9d722e9f79916b210d4fe3eb51e0a6db3546ced3",
+      "manifest": "/artworks/lantern-night-market/0.1.0/artwork.json",
+      "thumbnail": "/artworks/lantern-night-market/0.1.0/card-lineart.svg"
+    },
+    {
+      "id": "coral-reef-city",
+      "version": "0.1.0",
+      "title": "Coral Reef City",
+      "category": "Studio",
+      "difficulty": "hard",
+      "regionCount": 252,
+      "paletteCount": 16,
+      "contentHash": "fbf0dadcdabfa3a274d19aef37a754a86bf3c2993abadc5bbb0fbc05a5fffd64",
+      "releaseHash": "b67f3dcfaa285b12ff5f13c5ea20a655a0c90eac02a70f1e2fcad6cf55681a45",
+      "manifest": "/artworks/coral-reef-city/0.1.0/artwork.json",
+      "thumbnail": "/artworks/coral-reef-city/0.1.0/card-lineart.svg"
     }
   ]
 }

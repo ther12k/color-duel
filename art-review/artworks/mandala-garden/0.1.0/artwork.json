@@ -1,0 +1,106 @@
+{
+  "schemaVersion": 1,
+  "format": "color-duel-detailed-vector-1",
+  "id": "mandala-garden",
+  "version": "0.1.0",
+  "title": "Mandala Garden",
+  "description": "Curve-preserving vector-region draft. Masters are curved SVG paths; flattened rings are derived approximations.",
+  "category": "Studio",
+  "viewBox": [
+    0,
+    0,
+    640,
+    640
+  ],
+  "difficulty": {
+    "rating": "hard",
+    "score": 60.5,
+    "metrics": {
+      "regionCount": 276,
+      "medianRegionArea": 627.5,
+      "tinyRegionPct": 0.2174,
+      "requiredZoom": 4.59,
+      "labelClearance": "tight",
+      "paletteAmbiguity": "high",
+      "paletteGroups": 16,
+      "avgNeighbors": 3.326,
+      "subdivisionEdges": 0,
+      "objectDensity": 6.738
+    }
+  },
+  "difficultyValidatedByPlaytest": false,
+  "regionCount": 276,
+  "paletteCount": 16,
+  "objectGroups": [],
+  "assets": {
+    "regions": "regions.json",
+    "palette": "palette.json",
+    "paint": "paint.json"
+  },
+  "rendering": {
+    "model": "vector-underpainting-with-region-masks",
+    "fillRule": "evenodd",
+    "decorationsArePrecolored": true,
+    "labelMinScreenPx": 9,
+    "zoomRecommended": 8,
+    "geometrySchema": 2,
+    "masterNote": "regions[*].master.d holds authoritative curved path commands; rings are derived at the documented tolerance."
+  },
+  "generation": {
+    "settings": {
+      "target_regions": 325,
+      "palette_colors": 16,
+      "paint_colors": 24,
+      "max_edge": 640,
+      "compactness": 2.0,
+      "min_region_pixels": 48,
+      "min_label_radius": 6.65,
+      "ink_threshold": 40,
+      "backend": "spline-local",
+      "curve_tolerance": 1.0,
+      "corner_angle_deg": 60.0,
+      "auto_subdivide": false
+    },
+    "sourcePixels": [
+      1254,
+      1254
+    ],
+    "workingPixels": [
+      640,
+      640
+    ],
+    "algorithm": "SLIC + adjacent-small-region merge + shared-boundary-chain Schneider cubic fitting (corner-preserving, watertight by construction); bilateral-smoothed median-cut underpainting traced with the same curve fitting",
+    "rasterizedMaster": false
+  },
+  "provenance": {
+    "masterOrigin": "AI-generated raster",
+    "model": "cx/gpt-image-2.6-sunburst",
+    "prompt": "Create one square, edge-to-edge original HARD paint-by-number illustration for a coloring game: a magnificent garden seen directly from above, arranged as a twelve-fold botanical mandala. A large lotus rosette is at center. Build five concentric, distinct floral rings out of alternating iris blooms, tulip blooms, rounded marigolds, fern fronds, pointed leaves, and fan-shaped stones, then frame the circle with four asymmetrically planted corner beds. A narrow uninterrupted dark-plum gutter separates the main rings. Keep the focal rosette clear and give each ring its own silhouette and visual rhythm. Design about 325 enclosed color compartments: each repeated flower has 5\u20138 separately filled broad petals or leaves; the rings contain 12, 18 or 24 repeated closed motifs. Use strong opaque near-black plum outlines (roughly 4\u20136 pixels at 1024), clean closed boundaries, and smooth crisp curves. Flat uniform opaque color per cell; use a compact palette of jade, mint, turquoise, marigold, coral, pink, lilac, cream and deep plum, with adjacent cells clearly different in hue or value wherever possible. Keep most cells at least 16\u201324 pixels wide, filling the outer corners rather than crowding jewelry-like detail at center. No line hatching, speckling, dots, texture, gradients, glow, 3D, transparency, letters, numbers, text, signature, watermark, logos, branded or copyrighted characters. Output just the finished flat-colored artwork, not a mockup.",
+    "generatedAtUtc": "2026-12-31T18:48:35+00:00",
+    "masterSha256": "1aaf23c5bd84ccd88505c206a1a599f205ab979861b563c69953f5b4ca50bf69",
+    "segmentDensity": 3.6,
+    "colorMergeDeltaE": 14.0
+  },
+  "objectsCount": 0,
+  "contentHash": "ba2d9985f6bc2373fb2accfbde680370481d851b13ece10a639acdf2a341709f",
+  "qa": {
+    "status": "draft-needs-human-review",
+    "passedGeometryChecks": true,
+    "humanReviewed": false
+  },
+  "checksums": {
+    "regions.json": "e7d33efaa33f4d314a6c429df71f1c61ab38bc216ddca5ad6ae80c85da4fc8e5",
+    "palette.json": "633d064d5330a6613571c9549495a0ac839bfe59d03ad2c6e80372e5043710af",
+    "paint.json": "9ed6abb573e700dbcc674afde4e60d4798a8d34e23045040925dca7a833a08c7",
+    "colored.svg": "f80cafa2cc04f2faffaf85beda96ca34967e384b28c359f8381f48dab07c850c",
+    "numbered.svg": "80ee0db30c7c5ab1d6e2021664db262114ed5fdc95e8058368b2ec4139480feb",
+    "linework.svg": "d579f4c1e81c57ca1d7d74ef9d45269eb7421ce5bdabefb29a65343c4b56236f",
+    "ink.svg": "25b07e020775d1f6bf7081dd26fc747ae68ba5a42044ab447ba921d2f4442019"
+  },
+  "exportKind": "runtime",
+  "runtime": {
+    "contract": "detailed-vector schema 2 (curves, gradients, per-region fill rules)",
+    "leanGeometry": true,
+    "contentHash": "ba2d9985f6bc2373fb2accfbde680370481d851b13ece10a639acdf2a341709f"
+  }
+}

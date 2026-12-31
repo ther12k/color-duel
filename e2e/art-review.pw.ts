@@ -5,6 +5,7 @@ import { dailyArtwork, jakartaDay } from '../src/game/daily';
 
 const action = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
 const progress = (page: Page) => page.getByTestId('player-progress');
+const newHardIds = new Set(['mandala-garden', 'lantern-night-market', 'coral-reef-city']);
 
 async function choose(locator: Locator, touch: boolean) {
   if (touch) await locator.tap();
@@ -13,22 +14,36 @@ async function choose(locator: Locator, touch: boolean) {
 
 async function paintFirst(page: Page, touch: boolean, studio = false) {
   await page.locator('.canvas-board').scrollIntoViewIfNeeded();
-  const point = await page.evaluate((freeColor) => {
-    const selected = document.querySelector('.palette-panel button[id^="palette-color-"][aria-pressed="true"]')?.id.split('-').at(-1);
+  const findPoint = (regionId?: string) => page.evaluate(({ regionId, touchTarget }) => {
     const candidates = [...document.querySelectorAll<SVGPathElement>('path.canvas-region')]
-      .filter((element) => freeColor || element.getAttribute('aria-label')?.includes(`color ${selected},`));
-    for (const element of candidates) {
-      const rect = element.getBoundingClientRect();
+      .filter((element) => !regionId || element.id === regionId)
+      .map((element) => ({ element, rect: element.getBoundingClientRect() }))
+      .sort((first, second) => second.rect.width * second.rect.height - first.rect.width * first.rect.height);
+    const offsets = touchTarget ? [-5, 0, 5] : [0];
+    for (const { element, rect } of candidates) {
       for (const across of [.5, .3, .7, .1, .9]) {
         for (const down of [.5, .3, .7, .1, .9]) {
-          const x = rect.x + rect.width * across;
-          const y = rect.y + rect.height * down;
-          if (document.elementFromPoint(x, y) === element) return { id: element.id, x, y };
+          const x = Math.round(rect.x + rect.width * across);
+          const y = Math.round(rect.y + rect.height * down);
+          if (offsets.every((dx) => offsets.every((dy) => document.elementFromPoint(x + dx, y + dy) === element))) {
+            const color = element.getAttribute('aria-label')?.match(/, color (\d+),/)?.[1];
+            if (color) return { id: element.id, color, x, y };
+          }
         }
       }
     }
-    throw new Error('No unobstructed region matches the active swatch');
-  }, studio);
+    throw new Error('No unobstructed region has a safe interior paint target');
+  }, { regionId, touchTarget: touch });
+  let point = await findPoint();
+  if (!studio) {
+    const swatch = page.locator(`#palette-color-${point.color}`);
+    if (await swatch.getAttribute('aria-pressed') !== 'true') {
+      await choose(swatch, touch);
+      await expect(swatch).toHaveAttribute('aria-pressed', 'true');
+      await page.locator('.canvas-board').scrollIntoViewIfNeeded();
+      point = await findPoint(point.id);
+    }
+  }
   if (touch) await page.touchscreen.tap(point.x, point.y);
   else await page.mouse.click(point.x, point.y);
   await expect(page.locator(`#${point.id}`)).toHaveAttribute('aria-label', /, filled$/);
@@ -53,11 +68,31 @@ test('review Gallery serves all held cards and the base collection', async ({ pa
   await capture(page, info, 'sunburst-gallery');
 });
 
+test('the three new packs are Hard and stay out of the short Daily rotation', () => {
+  const hard = review.artworks.filter(({ id }) => newHardIds.has(id));
+  expect(new Set(hard.map(({ id }) => id))).toEqual(newHardIds);
+  for (const entry of hard) {
+    expect(entry.difficulty).toBe('hard');
+    expect(entry.regionCount).toBeGreaterThanOrEqual(250);
+    expect(entry.regionCount).toBeLessThanOrEqual(400);
+  }
+  const collection = [...base.artworks, ...review.artworks];
+  const assigned = new Set(Array.from({ length: collection.length }, (_, index) =>
+    dailyArtwork(collection, jakartaDay(new Date(Date.UTC(2027, 0, index + 1, 4))))?.id));
+  expect(assigned).toEqual(new Set([
+    ...base.artworks.filter(({ regionCount }) => regionCount <= 60).map(({ id }) => id),
+    'sunburst-treehouse', 'alpine-cabin',
+  ]));
+});
+
 for (const entry of review.artworks) {
   test(`${entry.title} plays in Solo, Studio and fresh Smart Duel and renders the finished picture`, async ({ page, request }, info) => {
     const touch = info.project.name === 'touch';
     await page.goto('/');
     const card = page.locator('.art-card').filter({ has: page.getByRole('heading', { name: entry.title, exact: true }) });
+    if (newHardIds.has(entry.id)) {
+      await expect(card.getByText(`hard · ${entry.regionCount} regions · ${entry.paletteCount} colors`, { exact: true })).toBeVisible();
+    }
     await choose(card, touch);
     await expect(page.getByRole('heading', { name: entry.title, exact: true })).toBeVisible();
     for (const mode of ['Solo', 'Studio', 'Smart Duel']) {
@@ -67,6 +102,12 @@ for (const entry of review.artworks) {
       await expect(progress(page)).toHaveText(`1/${entry.regionCount}`);
       if (mode === 'Smart Duel') await expect(page.getByTestId('player-score')).toHaveText('10');
       await capture(page, info, `${entry.id}-${mode.toLowerCase().replace(' ', '-')}`);
+      if (newHardIds.has(entry.id) && mode === 'Solo') {
+        for (let step = 0; step < 3; step++) await choose(action(page, 'Zoom in'), touch);
+        await expect(action(page, '3.4x')).toBeVisible();
+        await capture(page, info, `${entry.id}-solo-detail`, page.locator('.canvas-board'));
+        await expect(progress(page)).toHaveText(`1/${entry.regionCount}`);
+      }
       await choose(action(page, 'Back to artwork'), touch);
     }
     const geometry = await (await request.get(entry.manifest.replace(/artwork\.json$/, 'regions.json'))).json() as { regions: { id: string }[] };

@@ -1,0 +1,106 @@
+{
+  "schemaVersion": 1,
+  "format": "color-duel-detailed-vector-1",
+  "id": "lantern-night-market",
+  "version": "0.1.0",
+  "title": "Lantern Night Market",
+  "description": "Curve-preserving vector-region draft. Masters are curved SVG paths; flattened rings are derived approximations.",
+  "category": "Studio",
+  "viewBox": [
+    0,
+    0,
+    640,
+    640
+  ],
+  "difficulty": {
+    "rating": "hard",
+    "score": 68.4,
+    "metrics": {
+      "regionCount": 321,
+      "medianRegionArea": 669.0,
+      "tinyRegionPct": 0.243,
+      "requiredZoom": 5.47,
+      "labelClearance": "tight",
+      "paletteAmbiguity": "high",
+      "paletteGroups": 16,
+      "avgNeighbors": 4.16,
+      "subdivisionEdges": 0,
+      "objectDensity": 7.837
+    }
+  },
+  "difficultyValidatedByPlaytest": false,
+  "regionCount": 321,
+  "paletteCount": 16,
+  "objectGroups": [],
+  "assets": {
+    "regions": "regions.json",
+    "palette": "palette.json",
+    "paint": "paint.json"
+  },
+  "rendering": {
+    "model": "vector-underpainting-with-region-masks",
+    "fillRule": "evenodd",
+    "decorationsArePrecolored": true,
+    "labelMinScreenPx": 9,
+    "zoomRecommended": 8,
+    "geometrySchema": 2,
+    "masterNote": "regions[*].master.d holds authoritative curved path commands; rings are derived at the documented tolerance."
+  },
+  "generation": {
+    "settings": {
+      "target_regions": 325,
+      "palette_colors": 16,
+      "paint_colors": 24,
+      "max_edge": 640,
+      "compactness": 2.0,
+      "min_region_pixels": 48,
+      "min_label_radius": 5.0,
+      "ink_threshold": 40,
+      "backend": "polygon-legacy",
+      "curve_tolerance": 1.0,
+      "corner_angle_deg": 60.0,
+      "auto_subdivide": false
+    },
+    "sourcePixels": [
+      1254,
+      1254
+    ],
+    "workingPixels": [
+      640,
+      640
+    ],
+    "algorithm": "SLIC + adjacent-small-region merge + exact pixel-edge polygonization (legacy pre-upgrade tracer)",
+    "rasterizedMaster": false
+  },
+  "provenance": {
+    "masterOrigin": "AI-generated raster",
+    "model": "cx/gpt-image-2.6-sunburst",
+    "prompt": "Create one square original adventure-style HARD paint-by-number game illustration: a bustling lantern-lit night market at dusk, seen straight down a pedestrian alley from a slightly raised viewpoint. Strong central perspective leads through a decorative arched entrance to chunky indigo rooftops; below it, show eight beautifully distinct booths with boldly striped awnings, flat-color lanterns on multiple overhead strings, crate stacks of bright produce, simple ceramics, flower bunches, patterned hanging fabric panels, and a few small original shoppers in distinctive clothing. Big foreground booths anchor each side; the middle is open enough to read and has staggered flagstone paving. Design about 325 distinct closed paint cells across the whole square, especially from awning panels, whole fruits in tidy rows, lantern panels, window panes, paving stones, and ceramic shapes; make every counted object a broad cell or a few broad cells, not microscopic ornament. Clean strongly contrasting closed near-black navy outlines approximately 4\u20136 pixels at 1024; crisp cartoon contours and perfectly solid matte fills. Use a compact palette of midnight indigo, blue, violet, turquoise, salmon, warm yellow, jade, terracotta and cream. Delineate touching items with both a clear closed outline and distinct flat colors. Keep most cells at least 16\u201324 pixels wide. Decorative fabric panels only, no signs or text anywhere. No letters, numbers, logo, watermark, signature, copyrighted characters, glow, gradients, brush texture, stippling, hatching, photography or mockup. Output only the flat-colored artwork.",
+    "generatedAtUtc": "2026-12-31T18:48:42+00:00",
+    "masterSha256": "be70eb4c047faa9395abe4668fb462121c8602bf7cb797badbbd175ba8f0c4b5",
+    "segmentDensity": 3.6,
+    "colorMergeDeltaE": 13.0
+  },
+  "objectsCount": 0,
+  "contentHash": "25b9b12dc96a37e0bb264afd87a36b46486b69214a31b12595740dd2e04de329",
+  "qa": {
+    "status": "draft-needs-human-review",
+    "passedGeometryChecks": true,
+    "humanReviewed": false
+  },
+  "checksums": {
+    "regions.json": "4b8052f949a23c6cc90c8a19ee61de359eae7aa4677749a9609f2872e9f462b7",
+    "palette.json": "efc6d410ca21bcb9547276d1d1c8b6d36be9487303bcd63f25a5d3442be58a56",
+    "paint.json": "7803c55b6c0a6099f0301bf88986aa14761cb03e4d4eea30c73812dc79ed71d6",
+    "colored.svg": "ff3893db164bebf02e847f14daf471519dda03757bc72cfaee7d9e66e0ce1bbe",
+    "numbered.svg": "308e1116cfa39d705c1971d7d0b014adb2f0ceaa15290cdcdd8d12530c8f8d3e",
+    "linework.svg": "20bfcb0c3c6f794f6700554d63171a33992b7eaec84c43785a0c10a995213d35",
+    "ink.svg": "2823badd4a89130ab7baa510a630f0e31fc6e6af42d55fc4b7a51705885eee52"
+  },
+  "exportKind": "runtime",
+  "runtime": {
+    "contract": "detailed-vector schema 2 (curves, gradients, per-region fill rules)",
+    "leanGeometry": true,
+    "contentHash": "25b9b12dc96a37e0bb264afd87a36b46486b69214a31b12595740dd2e04de329"
+  }
+}
