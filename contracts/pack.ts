@@ -149,8 +149,8 @@ export async function readPack(entry: CatalogEntry, files: PackBytes, { shipping
   if (geometry.regions.some((region) => !paletteIds.has(region.paletteId))) throw new Error('Unknown palette ID');
   assertUnique((geometry.edges ?? []).map((edge) => edge.id), 'edge ID');
   if (geometry.edges?.some((edge) => [edge.leftRegion, edge.rightRegion].some((side) => side !== null && !regionIds.has(side)))) throw new Error('Unknown edge region');
-  if (shipping && (paint.gradients.length || paint.inkPaths.length || paint.paths.some((shape) => shape.fill.startsWith('url(')))) {
-    throw new Error('Only visually qualified solid runtime paint ships in slice 1');
+  if (shipping && paint.inkPaths.length && paint.inkPaths.some((ink) => paint.paths.some((shape) => (ink.z ?? Infinity) < (shape.z ?? Infinity)))) {
+    throw new Error('Runtime overlay ink must be authored above the underpainting');
   }
   assertUnique(paint.gradients.map(({ id }) => id), 'gradient ID');
   const gradients = new Set(paint.gradients.map(({ id }) => `url(#${id})`));

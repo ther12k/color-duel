@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "format": "color-duel-detailed-vector-1",
+  "id": "studio-treehouse",
+  "version": "0.2.0",
+  "title": "Cascade Treehouse",
+  "description": "Curve-preserving vector-region draft. Masters are curved SVG paths; flattened rings are derived approximations.",
+  "category": "Studio",
+  "viewBox": [
+    0,
+    0,
+    432,
+    576
+  ],
+  "difficulty": {
+    "rating": "medium",
+    "score": 44.5,
+    "metrics": {
+      "regionCount": 141,
+      "medianRegionArea": 1290.0,
+      "tinyRegionPct": 0.078,
+      "requiredZoom": 2.37,
+      "labelClearance": "tight",
+      "paletteAmbiguity": "high",
+      "paletteGroups": 16,
+      "avgNeighbors": 5.007,
+      "subdivisionEdges": 0,
+      "objectDensity": 5.666
+    }
+  },
+  "difficultyValidatedByPlaytest": false,
+  "regionCount": 141,
+  "paletteCount": 16,
+  "objectGroups": [],
+  "assets": {
+    "regions": "regions.json",
+    "palette": "palette.json",
+    "paint": "paint.json"
+  },
+  "rendering": {
+    "model": "vector-underpainting-with-region-masks",
+    "fillRule": "evenodd",
+    "decorationsArePrecolored": true,
+    "labelMinScreenPx": 9,
+    "zoomRecommended": 8,
+    "geometrySchema": 2,
+    "masterNote": "regions[*].master.d holds authoritative curved path commands; rings are derived at the documented tolerance."
+  },
+  "generation": {
+    "settings": {
+      "target_regions": 180,
+      "palette_colors": 16,
+      "paint_colors": 48,
+      "max_edge": 576,
+      "compactness": 10.0,
+      "min_region_pixels": 55,
+      "min_label_radius": 5.0,
+      "ink_threshold": 40,
+      "backend": "polygon-legacy",
+      "curve_tolerance": 1.0,
+      "corner_angle_deg": 60.0,
+      "auto_subdivide": false
+    },
+    "sourcePixels": [
+      1086,
+      1448
+    ],
+    "workingPixels": [
+      432,
+      576
+    ],
+    "algorithm": "SLIC + adjacent-small-region merge + exact pixel-edge polygonization (legacy pre-upgrade tracer)",
+    "rasterizedMaster": false
+  },
+  "provenance": {
+    "source": "Rizky\u2019s compiled-treehouse source master, recompiled for schema 2"
+  },
+  "objectsCount": 0,
+  "contentHash": "11c7340b348790d75213656f3bbbb998eedfff56460158ecaafa7cdf37a80832",
+  "qa": {
+    "status": "draft-needs-human-review",
+    "passedGeometryChecks": true,
+    "humanReviewed": false
+  },
+  "checksums": {
+    "regions.json": "d846b65b6e91726adadb85dd215d1e15414a5f7c3e3c761c79b60ae314d49043",
+    "palette.json": "cf109fe0747bf932ecaf45ceb23afbc575d08fb4a481cbd6f239b06e8f22de99",
+    "paint.json": "5e6b4b9e3daeb5ab2a0d4dc074775fcfa69ff32ac955669db0187146b98f4db8",
+    "colored.svg": "c83f8e4fd1121c09c6221ffdd544e825d068c5eafe17b32fa924db78f431b331",
+    "numbered.svg": "17cffa2be8cfd1bb246c9b67602cca97d74e9b136e9feb125489b462930318db",
+    "linework.svg": "64469883cbf4931c1bddfc66b12cde6b4f55bc6d13401beae420dc23a2488b80",
+    "ink.svg": "36c5fbc9843512143419b11e91392cd8201a8d157ec98c4ae557f2ea3b94a815"
+  },
+  "exportKind": "runtime",
+  "runtime": {
+    "contract": "detailed-vector schema 2 (curves, gradients, per-region fill rules)",
+    "leanGeometry": true,
+    "contentHash": "11c7340b348790d75213656f3bbbb998eedfff56460158ecaafa7cdf37a80832"
+  }
+}

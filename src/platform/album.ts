@@ -9,7 +9,9 @@ export type Save = { regionIds: string[]; customColors: Record<string, string> }
 type Album = { draft?: Save; finished?: Save };
 
 const prefix = 'color-duel:album:v2:';
-const keyFor = (pack: Identity, mode: RoundMode) => `${prefix}${pack.id}:${pack.version}:${pack.contentHash}:${mode}`;
+const keyFor = (pack: Identity, mode: RoundMode, dailyDay?: string) => dailyDay
+  ? `color-duel:daily:v1:${dailyDay}:${pack.id}:${pack.version}:${pack.contentHash}`
+  : `${prefix}${pack.id}:${pack.version}:${pack.contentHash}:${mode}`;
 const hex = /^#[0-9a-f]{6}$/i;
 
 export function albumIdentity(artwork: Artwork): Identity {
@@ -28,21 +30,21 @@ function parseSave(value: Partial<Save> | null | undefined, mode: RoundMode, val
   return { regionIds, customColors };
 }
 
-function readAlbum(pack: Identity, mode: AlbumMode, total: number, valid?: Set<string>): Album {
-  const raw = localStorage.getItem(keyFor(pack, mode));
+function readAlbum(pack: Identity, mode: AlbumMode, total: number, valid?: Set<string>, dailyDay?: string): Album {
+  const raw = localStorage.getItem(keyFor(pack, mode, dailyDay));
   let value: (Save & { draft?: Save }) | null = null;
   if (raw !== null) {
     try { value = JSON.parse(raw); }
     catch { return {}; }
   }
-  const primary = parseSave(raw === null ? readLegacyStudio(pack, total, mode) : value, mode, valid);
+  const primary = parseSave(raw === null && !dailyDay ? readLegacyStudio(pack, total, mode) : value, mode, valid);
   if (primary?.regionIds.length === total) return { finished: primary, draft: parseSave(value?.draft, mode, valid) };
   return { draft: primary };
 }
 
-export function readPlayableSave(artwork: Artwork, mode: AlbumMode, slot: keyof Album): Save | undefined {
+export function readPlayableSave(artwork: Artwork, mode: AlbumMode, slot: keyof Album, dailyDay?: string): Save | undefined {
   const valid = new Set(artwork.regions.map(({ id }) => id));
-  try { return readAlbum(albumIdentity(artwork), mode, valid.size, valid)[slot]; }
+  try { return readAlbum(albumIdentity(artwork), mode, valid.size, valid, dailyDay)[slot]; }
   catch { return undefined; }
 }
 
@@ -55,16 +57,16 @@ function readLegacyStudio(identity: Identity, regionCount: number, mode: AlbumMo
   return { regionIds: [...new Set(legacy.completedRegionIds)], customColors };
 }
 
-export function albumSaves(entry: CatalogEntry, mode: AlbumMode): { draft: boolean; finished: boolean } {
+export function albumSaves(entry: CatalogEntry, mode: AlbumMode, dailyDay?: string): { draft: boolean; finished: boolean } {
   try {
-    const { draft, finished } = readAlbum(entry, mode, entry.regionCount);
+    const { draft, finished } = readAlbum(entry, mode, entry.regionCount, undefined, dailyDay);
     return { draft: Boolean(draft), finished: Boolean(finished) };
   } catch {
     return { draft: false, finished: false };
   }
 }
 
-export function savePlayerAttempt(artwork: Artwork, mode: RoundMode, attempt: Save, replace = false): keyof Album | false {
+export function savePlayerAttempt(artwork: Artwork, mode: RoundMode, attempt: Save, replace = false, dailyDay?: string): keyof Album | false {
   const valid = new Set(artwork.regions.map(({ id }) => id));
   const snapshot = parseSave(attempt, mode, valid);
   if (!snapshot || snapshot.regionIds.length !== attempt.regionIds.length) return false;
@@ -76,9 +78,9 @@ export function savePlayerAttempt(artwork: Artwork, mode: RoundMode, attempt: Sa
       localStorage.setItem(keyFor(identity, mode), JSON.stringify(snapshot));
       return 'draft';
     }
-    const { finished } = readAlbum(identity, mode, valid.size, valid);
+    const { finished } = readAlbum(identity, mode, valid.size, valid, dailyDay);
     const keepFinished = finished && !replace;
-    localStorage.setItem(keyFor(identity, mode), JSON.stringify(keepFinished ? { ...finished, draft: snapshot } : snapshot));
+    localStorage.setItem(keyFor(identity, mode, dailyDay), JSON.stringify(keepFinished ? { ...finished, draft: snapshot } : snapshot));
     return complete && !keepFinished ? 'finished' : 'draft';
   } catch {
     return false;

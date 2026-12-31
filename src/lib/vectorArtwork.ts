@@ -169,7 +169,7 @@ function paletteFrom(paletteFile: VectorPaletteItem[]): ColorPaletteItem[] {
 
 function underpaintingFrom(paintFile: VectorPaintFile | null | undefined): Underpainting | undefined {
   if (!paintFile?.paths?.length) return undefined;
-  const ordered = (paths: UnderpaintingPath[]) => [...paths].sort((first, second) => (first.z ?? 0) - (second.z ?? 0));
+  const ordered = (paths: UnderpaintingPath[]) => [...paths].sort((first, second) => (first.z ?? Infinity) - (second.z ?? Infinity));
   return {
     paths: ordered(paintFile.paths),
     inkPaths: ordered(paintFile.inkPaths ?? []),

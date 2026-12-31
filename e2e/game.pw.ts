@@ -134,6 +134,7 @@ test('fresh gallery, solo save and reveal, fresh local duel and rematch', async 
     await choose(page.getByRole('button', { name: 'View finished Solo' }), touch);
     await expect(page.getByRole('img', { name: `Finished ${packTitle}` })).toBeVisible();
 
+    const activity = await page.evaluate(() => localStorage.getItem('color-duel:return:v1'));
     await page.clock.install();
     await choose(page.getByRole('button', { name: 'Arena', exact: true }), touch);
     await choose(page.getByRole('button', { name: `Smart Duel · ${packTitle}` }), touch);
@@ -161,6 +162,7 @@ test('fresh gallery, solo save and reveal, fresh local duel and rematch', async 
     await expect(page.getByTestId('player-progress')).toHaveText('0/3');
     await page.clock.fastForward(23_000);
     await expect(page.getByText('No contest', { exact: true })).toBeVisible();
+    expect(await page.evaluate(() => localStorage.getItem('color-duel:return:v1'))).toBe(activity);
     expect(errors).toEqual([]);
     expect(outside).toEqual([]);
     expect(network.filter((line) => /^[45]/.test(line))).toEqual([]);
@@ -168,6 +170,7 @@ test('fresh gallery, solo save and reveal, fresh local duel and rematch', async 
     const metadata = {
       head: execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(),
       lugas: '7b26fe12cd08f9e7f640761666425ac2afe6af68', contentHash: pack.contentHash, releaseHash: pack.releaseHash,
+      catalog: sample.revision, packs: sample.artworks.map(({ id, version, releaseHash }) => ({ id, version, releaseHash })),
       browser: browser.version(), viewport: page.viewportSize(), touch, timestamp: new Date().toISOString(), errors, consoleMessages, network, outside,
     };
     await info.attach('run-metadata', { body: JSON.stringify(metadata, null, 2), contentType: 'application/json' });
@@ -188,8 +191,9 @@ test('catalog failure, empty, malformed and mixed catalog recover with no dead s
   await expect(page.getByText('Couldn’t load the gallery')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Quick Match' })).toHaveCount(0);
   await choose(page.getByRole('button', { name: 'Daily', exact: true }), touch);
-  await expect(page.getByText(/No daily challenge is scheduled/)).toBeVisible();
-  await choose(page.getByRole('button', { name: 'Back to Gallery' }), touch);
+  await expect(page.getByText('Couldn’t load the gallery')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Start Daily' })).toHaveCount(0);
+  await choose(page.getByRole('button', { name: 'Gallery', exact: true }), touch);
   state = 'empty';
   await choose(page.getByRole('button', { name: 'Retry catalog' }), touch);
   await expect(page.getByText('No artwork available')).toBeVisible();
@@ -726,6 +730,154 @@ async function expectContained(target: Locator, parent: string) {
       (!text.width || (text.top >= bounds.top - 1 && text.bottom <= bounds.bottom + 1));
   }, parent);
   expect(fits, `${target} should fit within ${parent} and the viewport`).toBe(true);
+}
+
+test('CD-15: Gallery and Album title text fits beside the arrow at 320px and 200%', async ({ page }, info) => {
+  const touch = info.project.name === 'touch';
+  const title = 'QA Composition GoldenLongUnbrokenArtworkTitle';
+  await page.setViewportSize({ width: 320, height: 780 });
+  await page.route('**/api/v1/catalog', (route) => route.fulfill({ json: { ...sample, artworks: [
+    { ...pack, title }, ...sample.artworks.slice(1),
+  ] } }));
+  await page.goto('/');
+  await page.locator('html').evaluate((element) => { element.style.fontSize = '200%'; });
+  async function checkCards() {
+    for (const label of await page.locator('.card-label').all()) {
+      const heading = label.getByRole('heading');
+      await expectContained(heading, '.art-card');
+      await expectContained(label.locator('svg'), '.art-card');
+      expect(await heading.evaluate((element) => {
+        const range = document.createRange();
+        range.selectNodeContents(element);
+        const arrow = element.closest('.card-label')!.querySelector('svg')!.getBoundingClientRect();
+        return Array.from(range.getClientRects()).every((line) => line.right <= arrow.left - 1);
+      })).toBe(true);
+    }
+  }
+  await expect(page.locator('.art-card')).toHaveCount(sample.artworks.length);
+  await checkCards();
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await info.attach('gallery-200-percent', { body: await page.screenshot({ fullPage: true }), contentType: 'image/png' });
+  await choose(page.locator('.art-card').filter({ hasText: title }), touch);
+  await choose(action(page, 'Start Solo'), touch);
+  await mask(page).scrollIntoViewIfNeeded();
+  await tapRegion(page, 0, touch);
+  await choose(action(page, 'Album'), touch);
+  await expect(page.locator('.art-card')).toHaveCount(1);
+  await expect(page.getByRole('heading', { name: title })).toBeVisible();
+  await checkCards();
+  await info.attach('album-200-percent', { body: await page.screenshot(), contentType: 'image/png' });
+});
+
+test('Daily resumes separately, records completion once, and starts the next artwork after a retry', async ({ page }, info) => {
+  const touch = info.project.name === 'touch';
+  const [composition, easy] = sample.artworks;
+  const capture = async (name: string) => info.attach(name, { body: await page.screenshot({ fullPage: true }), contentType: 'image/png' });
+  const activity = (label: string) => page.locator('.progress-panel dl > div').filter({ has: page.getByText(label, { exact: true }) }).locator('dd');
+  await page.clock.setFixedTime(new Date('2026-12-31T16:59:59Z'));
+  await page.goto('/app/daily');
+  await expect(page.locator('main time')).toHaveText('2026-12-31');
+  await expect(page.getByRole('heading', { name: composition.title })).toBeVisible();
+  await capture('daily-before');
+  await choose(action(page, 'Start Daily'), touch);
+  await tapRegion(page, 0, touch);
+  await expect(progress(page)).toHaveText('1/3');
+  await page.reload();
+  await choose(action(page, 'Resume Daily'), touch);
+  await expect(mask(page)).toHaveAttribute('fill', 'transparent');
+  await expect(progress(page)).toHaveText('1/3');
+  await page.evaluate(() => {
+    const write = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) {
+      if (key === 'color-duel:return:v1') {
+        Storage.prototype.setItem = write;
+        throw new DOMException('Activity write blocked', 'QuotaExceededError');
+      }
+      return write.call(this, key, value);
+    };
+  });
+  for (const index of [1, 2]) {
+    await choose(action(page, `Color ${index + 1}, 1 remaining`), touch);
+    await tapRegion(page, index, touch);
+  }
+  await expect(page.getByRole('heading', { name: 'Picture complete!' })).toBeVisible();
+  await expect(page.getByText(easy.title, { exact: true })).toBeVisible();
+  await expect(page.getByRole('alert')).toContainText('Activity not saved');
+  await choose(action(page, 'Retry activity save'), touch);
+  await expect(page.getByRole('alert')).toHaveCount(0);
+  await capture('daily-complete-next');
+  const unavailable = `**${easy.manifest}`;
+  await page.route(unavailable, (route) => route.fulfill({ status: 503 }));
+  await choose(action(page, 'Start next Solo'), touch);
+  await expect(page.getByRole('alert')).toContainText('Couldn’t open this artwork');
+  await expect(page.getByRole('heading', { name: 'Picture complete!' })).toBeVisible();
+  await page.unroute(unavailable);
+  await choose(action(page, 'Retry artwork'), touch);
+  await expect(page.getByRole('heading', { name: easy.title })).toBeVisible();
+  await expect(progress(page)).toHaveText('0/60');
+  await capture('second-start');
+  await choose(action(page, 'Album'), touch);
+  await expect(page.getByRole('heading', { name: 'No saved artwork yet' })).toBeVisible();
+  await choose(action(page, 'Daily'), touch);
+  await expect(activity('Daily streak')).toHaveText('1 day');
+  await expect(activity('Pictures completed')).toHaveText('1');
+  await expect(activity('Next artwork starts')).toHaveText('1');
+  await choose(action(page, 'View Daily picture'), touch);
+  await expect(finished(page)).toBeVisible();
+  await choose(action(page, 'Back to Daily'), touch);
+  await expect(activity('Pictures completed')).toHaveText('1');
+  await page.clock.setFixedTime(new Date('2026-12-31T17:00:00Z'));
+  await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+  await expect(page.locator('main time')).toHaveText('2027-01-01');
+  await expect(page.getByRole('heading', { name: easy.title })).toBeVisible();
+  await expect(action(page, 'Start Daily')).toBeVisible();
+  await expect(activity('Daily streak')).toHaveText('1 day');
+});
+
+for (const entry of sample.artworks.slice(1)) {
+  test(`Studio catalog plays ${entry.id} in Solo, Studio and fresh Duel`, async ({ page }, info) => {
+    const touch = info.project.name === 'touch';
+    await page.goto('/');
+    const card = page.locator('.art-card').filter({ has: page.getByRole('heading', { name: entry.title }) });
+    await expect(card).toContainText(entry.difficulty);
+    await expect.poll(() => card.locator('img').evaluate((element: HTMLImageElement) => element.naturalWidth)).toBeGreaterThan(0);
+    await choose(card, touch);
+    for (const mode of ['Solo', 'Studio', 'Smart Duel']) {
+      await choose(action(page, `Start ${mode}`), touch);
+      await expect(progress(page)).toHaveText(`0/${entry.regionCount}`);
+      if (mode === 'Smart Duel') await expect(page.getByTestId('player-score')).toHaveText('0');
+      await page.locator('.canvas-board').scrollIntoViewIfNeeded();
+      const point = await page.evaluate((isStudio) => {
+        const selected = document.querySelector('.palette-panel button[id^="palette-color-"][aria-pressed="true"]')?.id.split('-').at(-1);
+        const candidates = [...document.querySelectorAll<SVGPathElement>('path.canvas-region')]
+          .filter((element) => isStudio || element.getAttribute('aria-label')?.includes(`color ${selected},`));
+        for (const element of candidates) {
+          const rect = element.getBoundingClientRect();
+          for (const across of [.45, .3, .65, .15, .85]) {
+            for (const down of [.45, .3, .65, .15, .85]) {
+              const x = rect.x + rect.width * across, y = rect.y + rect.height * down;
+              if (document.elementFromPoint(x, y) === element) return { id: element.id, x, y };
+            }
+          }
+        }
+        return null;
+      }, mode === 'Studio');
+      if (!point) throw new Error(`No visible region matching the initial palette for ${entry.id} ${mode}`);
+      if (touch) await page.touchscreen.tap(point.x, point.y);
+      else await page.mouse.click(point.x, point.y);
+      await expect(progress(page)).toHaveText(`1/${entry.regionCount}`);
+      if (mode === 'Solo') {
+        await expect(page.locator(`#${point.id}`)).toHaveAttribute('fill', 'transparent');
+        if (entry.id === 'qa-easy') {
+          await expect(page.locator('svg defs linearGradient[id*="-source-"]')).toHaveCount(1);
+          await expect(page.locator('svg defs radialGradient[id*="-source-"]')).toHaveCount(1);
+          await expect(page.locator('svg path[fill="none"][stroke="#29383E"][stroke-width="3"]')).toBeVisible();
+        }
+        await info.attach(`${entry.id}-first-fill`, { body: await page.screenshot({ fullPage: true }), contentType: 'image/png' });
+      } else if (mode === 'Smart Duel') await expect(page.getByTestId('player-score')).toHaveText('10');
+      await choose(action(page, 'Back to artwork'), touch);
+    }
+  });
 }
 
 for (const rootSize of ['100%', '200%']) {

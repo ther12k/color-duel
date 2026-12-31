@@ -16,15 +16,25 @@ coverage/
 output/
 __pycache__/
 
-# Ignore authoring exports; only the cleared versioned sample ships.
+# Ignore authoring exports; only cleared versioned runtime files ship.
 public/artworks/*
 !public/artworks/catalog.json
 !public/artworks/qa-composition/
-public/artworks/qa-composition/*
+!public/artworks/qa-easy/
+!public/artworks/qa-hard/
+!public/artworks/qa-master/
+!public/artworks/art-0000000000000000/
+!public/artworks/studio-treehouse/
+public/artworks/*/*
 !public/artworks/qa-composition/0.1.5/
-public/artworks/qa-composition/0.1.5/*
-!public/artworks/qa-composition/0.1.5/artwork.json
-!public/artworks/qa-composition/0.1.5/regions.json
-!public/artworks/qa-composition/0.1.5/palette.json
-!public/artworks/qa-composition/0.1.5/paint.json
-!public/artworks/qa-composition/0.1.5/card-lineart.svg
+!public/artworks/qa-easy/0.1.0/
+!public/artworks/qa-hard/0.1.0/
+!public/artworks/qa-master/0.1.0/
+!public/artworks/art-0000000000000000/0.1.0/
+!public/artworks/studio-treehouse/0.2.0/
+public/artworks/*/*/*
+!public/artworks/*/*/artwork.json
+!public/artworks/*/*/regions.json
+!public/artworks/*/*/palette.json
+!public/artworks/*/*/paint.json
+!public/artworks/*/*/card-lineart.svg

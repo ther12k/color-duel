@@ -13,6 +13,17 @@ beforeAll(async () => {
 });
 
 describe('lean runtime contract', () => {
+  test('accepts native gradients and top ink but rejects ink authored behind a fill for shipping', async () => {
+    const rich = catalogEntry.parse(sample.artworks.find(({ id }) => id === 'qa-easy'));
+    const assets = Object.fromEntries(await Promise.all(packFiles.map(async (name) => [name,
+      await Bun.file(`public/artworks/${rich.id}/${rich.version}/${name}`).arrayBuffer()]))) as PackBytes;
+    const { paint } = await readPack(rich, assets, { shipping: true });
+    expect(paint.gradients.map(({ type }) => type)).toEqual(['linear', 'radial']);
+    expect(paint.inkPaths).toHaveLength(2);
+    const behind = { ...paint, inkPaths: paint.inkPaths.map((ink) => ({ ...ink, z: -1 })) };
+    await expect(readPack(rich, { ...assets, 'paint.json': jsonBytes(behind) }, { shipping: true })).rejects.toThrow('above the underpainting');
+  });
+
   test('verified raw bytes preserve SVG order, stroke, palette mapping and authored tier', async () => {
     const { manifest, geometry, paint, palette } = await readPack(entry, bytes, { shipping: true });
     const raw = parseVectorPackage({ ...manifest, difficulty: { rating: 'master' } }, geometry, [
