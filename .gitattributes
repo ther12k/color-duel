@@ -1,0 +1,5 @@
+public/artworks/**/artwork.json -text
+public/artworks/**/regions.json -text
+public/artworks/**/paint.json -text
+public/artworks/**/palette.json -text
+public/artworks/**/card-lineart.svg -text

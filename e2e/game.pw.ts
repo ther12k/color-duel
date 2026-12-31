@@ -111,7 +111,12 @@ test('fresh gallery, solo save and reveal, fresh local duel and rematch', async 
       await page.mouse.move(x + 24, y, { steps: 4 });
       await page.mouse.up();
     }
-    await choose(page.getByRole('button', { name: 'Reset to full view' }), touch);
+    const reset = page.getByRole('button', { name: 'Reset to full view' });
+    await expect(async () => {
+      if (await reset.isEnabled()) await choose(reset, touch);
+      await expect(reset).toBeDisabled({ timeout: 400 });
+    }).toPass({ timeout: 3000 });
+    await expect(page.getByRole('button', { name: '1.0x' })).toBeVisible();
     await expect(page.getByTestId('player-progress')).toHaveText('1/3');
     await tapRegion(page, 1, touch);
     await expect(page.getByTestId('player-progress')).toHaveText('2/3');

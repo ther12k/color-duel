@@ -370,8 +370,6 @@ export function ColoringCanvas({
   return (
     <div
       onMouseDown={handleMouseDown}
-      onPointerDownCapture={() => { didDrag.current = false; }}
-      onClickCapture={(event) => { if (didDrag.current) event.stopPropagation(); }}
       onMouseMove={handleMouseMove}
       onMouseUp={handleMouseUp}
       onMouseLeave={handleMouseUp}
@@ -495,6 +493,8 @@ export function ColoringCanvas({
       {/* Primary SVG Canvas */}
       <svg
         ref={canvasRef}
+        onPointerDownCapture={() => { didDrag.current = false; }}
+        onClickCapture={(event) => { if (didDrag.current) event.stopPropagation(); }}
         viewBox={activeViewBox}
         className="w-full min-h-0 flex-1 transition-all duration-75 ease-out select-none"
       >
