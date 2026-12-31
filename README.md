@@ -44,7 +44,7 @@ bun run build:art-review
 bun run start:art-review
 ```
 
-Use only on loopback. This build adds eight Sunburst drafts to Gallery, Solo, Studio and Smart Duel, including three new Hard pictures. Only the two review pictures with at most 60 regions rotate in Daily; the Hard packs are not eligible for the short rotation. The review build uses `dist-art-review/`, never the default `dist/`. To capture desktop and touch review screenshots, stop the server and run `bun run test:e2e:art-review --workers=2`. See the [Sunburst provenance and hold](docs/artwork-provenance.md#sunburst-review-candidate) before distributing anything.
+Use only on loopback. This build adds eleven Sunburst drafts to Gallery, Solo, Studio and Smart Duel, including six Hard pictures with 250–400 regions each. Only the two review pictures with at most 60 regions rotate in Daily; the Hard packs are not eligible for the short rotation. The review build uses `dist-art-review/`, never the default `dist/`. To capture desktop and touch review screenshots, stop the server and run `bun run test:e2e:art-review --workers=2`. See the [Sunburst provenance and hold](docs/artwork-provenance.md#sunburst-review-candidate) before distributing anything.
 
 ## Boundaries
 

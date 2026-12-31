@@ -1,0 +1,106 @@
+{
+  "schemaVersion": 1,
+  "format": "color-duel-detailed-vector-1",
+  "id": "clockwork-city",
+  "version": "0.2.0",
+  "title": "Clockwork City",
+  "description": "Curve-preserving vector-region draft. Masters are curved SVG paths; flattened rings are derived approximations.",
+  "category": "Studio",
+  "viewBox": [
+    0,
+    0,
+    720,
+    720
+  ],
+  "difficulty": {
+    "rating": "hard",
+    "score": 61.0,
+    "metrics": {
+      "regionCount": 294,
+      "medianRegionArea": 695.5,
+      "tinyRegionPct": 0.1837,
+      "requiredZoom": 5.25,
+      "labelClearance": "tight",
+      "paletteAmbiguity": "high",
+      "paletteGroups": 16,
+      "avgNeighbors": 3.252,
+      "subdivisionEdges": 0,
+      "objectDensity": 5.671
+    }
+  },
+  "difficultyValidatedByPlaytest": false,
+  "regionCount": 294,
+  "paletteCount": 16,
+  "objectGroups": [],
+  "assets": {
+    "regions": "regions.json",
+    "palette": "palette.json",
+    "paint": "paint.json"
+  },
+  "rendering": {
+    "model": "vector-underpainting-with-region-masks",
+    "fillRule": "evenodd",
+    "decorationsArePrecolored": true,
+    "labelMinScreenPx": 9,
+    "zoomRecommended": 8,
+    "geometrySchema": 2,
+    "masterNote": "regions[*].master.d holds authoritative curved path commands; rings are derived at the documented tolerance."
+  },
+  "generation": {
+    "settings": {
+      "target_regions": 345,
+      "palette_colors": 16,
+      "paint_colors": 24,
+      "max_edge": 720,
+      "compactness": 5.0,
+      "min_region_pixels": 48,
+      "min_label_radius": 6.5,
+      "ink_threshold": 40,
+      "backend": "polygon-legacy",
+      "curve_tolerance": 1.0,
+      "corner_angle_deg": 60.0,
+      "auto_subdivide": false
+    },
+    "sourcePixels": [
+      1254,
+      1254
+    ],
+    "workingPixels": [
+      720,
+      720
+    ],
+    "algorithm": "SLIC + adjacent-small-region merge + exact pixel-edge polygonization (legacy pre-upgrade tracer)",
+    "rasterizedMaster": false
+  },
+  "provenance": {
+    "masterOrigin": "AI-generated raster",
+    "model": "cx/gpt-image-2.6-sunburst",
+    "prompt": "Create one square edge-to-edge original, high-difficulty full-color illustration for a paint-by-number game. Clockwork City: a high oblique bird's-eye view into a circular clockmaking district at winter dusk. Composition: a broad tilted annular tramway loops around a central hexagonal gear-drive plaza; an orange two-car tram foreground left and a silver mechanical waterwheel upper right give a strong diagonal. Put a low squat clock workshop with a blank hand-only clock dial off-center right, not a central clock tower. Arrange chunky mansard rowhouses in radiating wedges, with roof tiles, repeating window bays, chimneys and linked pedestrian galleries. No canal. Distinct cold palette: glacier blue, periwinkle, mulberry, dusty rose, pale lavender snow, dark ink-blue, and vivid persimmon with pale warm highlights. Design 350-380 fully enclosed, separately colored compartments from thick, broad roof panels, simple snow pockets, rows of windows and awnings, wedge-shaped paving stones, tram panels and clockwork teeth. Distribute them evenly across the composition, mostly 15-30 pixels wide at 1024. Use bold continuous midnight-blue outlines with closed joins and a single opaque solid flat fill per cell; make adjacent shapes distinctly different by hue or value. There are no gradients, shadows, glow, texture, noise, hatch marks, hairlines, dots, lettering, numerals, insignia, signage, text, signatures, watermark, branding or copyrighted characters. No border or mockup.",
+    "generatedAtUtc": "2026-12-31T19:56:45+00:00",
+    "masterSha256": "465dc50819fa66366b7934125944639726d99095046a9521179ad25f554ebf6d",
+    "segmentDensity": 4.4,
+    "colorMergeDeltaE": 12.0
+  },
+  "objectsCount": 0,
+  "contentHash": "900f9dacf6cd3db2d6e93c18d08279ec92a108e8d6bcd20f88ad75806de516cc",
+  "qa": {
+    "status": "draft-needs-human-review",
+    "passedGeometryChecks": true,
+    "humanReviewed": false
+  },
+  "checksums": {
+    "regions.json": "0e6167a8d6052b7d45dedf5b92a803552d72800ac4377213b06fb7564e14679b",
+    "palette.json": "13acc383eaaa4552e3faafccbbb99984ba0a8bd25f8c0b23cf692a49b932f44d",
+    "paint.json": "4d17cf607f60be1a55fe5a7365e04b338bffaa3c7f5e10e812cb5c722d1d48ce",
+    "colored.svg": "8626f7409e5f3d36a3ca5687b26076909afc36e76cf8c08b13bb00b4f8eeb688",
+    "numbered.svg": "8f5712e29a290b1cfeaaf106f8d419f3e41319f13b6f246a717b4c148cfad2e8",
+    "linework.svg": "3ea0bcfb2af375e21afb8ed095afd1952f165977d643170f796f409612bf88f1",
+    "ink.svg": "a7498115c55a57ccfcf8a23eb8690629897536e49dc9d7109e30d2de555586a6"
+  },
+  "exportKind": "runtime",
+  "runtime": {
+    "contract": "detailed-vector schema 2 (curves, gradients, per-region fill rules)",
+    "leanGeometry": true,
+    "contentHash": "900f9dacf6cd3db2d6e93c18d08279ec92a108e8d6bcd20f88ad75806de516cc"
+  }
+}

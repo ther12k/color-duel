@@ -1,0 +1,106 @@
+{
+  "schemaVersion": 1,
+  "format": "color-duel-detailed-vector-1",
+  "id": "jungle-temple-ruins",
+  "version": "0.2.0",
+  "title": "Jungle Temple Ruins",
+  "description": "Curve-preserving vector-region draft. Masters are curved SVG paths; flattened rings are derived approximations.",
+  "category": "Studio",
+  "viewBox": [
+    0,
+    0,
+    640,
+    640
+  ],
+  "difficulty": {
+    "rating": "hard",
+    "score": 60.9,
+    "metrics": {
+      "regionCount": 279,
+      "medianRegionArea": 658.0,
+      "tinyRegionPct": 0.2437,
+      "requiredZoom": 4.75,
+      "labelClearance": "tight",
+      "paletteAmbiguity": "high",
+      "paletteGroups": 16,
+      "avgNeighbors": 2.638,
+      "subdivisionEdges": 0,
+      "objectDensity": 6.812
+    }
+  },
+  "difficultyValidatedByPlaytest": false,
+  "regionCount": 279,
+  "paletteCount": 16,
+  "objectGroups": [],
+  "assets": {
+    "regions": "regions.json",
+    "palette": "palette.json",
+    "paint": "paint.json"
+  },
+  "rendering": {
+    "model": "vector-underpainting-with-region-masks",
+    "fillRule": "evenodd",
+    "decorationsArePrecolored": true,
+    "labelMinScreenPx": 9,
+    "zoomRecommended": 8,
+    "geometrySchema": 2,
+    "masterNote": "regions[*].master.d holds authoritative curved path commands; rings are derived at the documented tolerance."
+  },
+  "generation": {
+    "settings": {
+      "target_regions": 345,
+      "palette_colors": 16,
+      "paint_colors": 24,
+      "max_edge": 640,
+      "compactness": 6.0,
+      "min_region_pixels": 48,
+      "min_label_radius": 6.0,
+      "ink_threshold": 40,
+      "backend": "polygon-legacy",
+      "curve_tolerance": 1.0,
+      "corner_angle_deg": 60.0,
+      "auto_subdivide": false
+    },
+    "sourcePixels": [
+      1254,
+      1254
+    ],
+    "workingPixels": [
+      640,
+      640
+    ],
+    "algorithm": "SLIC + adjacent-small-region merge + exact pixel-edge polygonization (legacy pre-upgrade tracer)",
+    "rasterizedMaster": false
+  },
+  "provenance": {
+    "masterOrigin": "AI-generated raster",
+    "model": "cx/gpt-image-2.6-sunburst",
+    "prompt": "Create one square edge-to-edge original, high-difficulty full-color illustration for a paint-by-number game. Jungle Temple Ruins: a low view from the edge of a flooded caldera, past broad foreground water-lily leaves toward a long diagonal arcade of broken volcanic-stone pillars at left and a squat stepped shrine with a huge circular sun opening at upper right. The ancient rings frame a pale apricot sunrise. Instead of a front staircase, a broad stepping-stone causeway zigzags over turquoise water. Two black-and-white ring-tailed lemurs with thick individual tail bands perch on overgrown masonry at upper left, and a small violet kingfisher sits over the water on the right. Surround them with fern fans, scarlet and mauve bromeliads, broad cattails and long split leaves. Distinct palette: slate-violet volcanic stone, deep plum, cool blue teal, sea-glass blue, blue-sage green and pops of coral, salmon and apricot. Design 350-380 closed, individually filled compartments from thick segmented shrine blocks, distinct flat colored fan leaflets, broad tail bands, causeway tiles and bold petals; each small compartment should usually be 15-30 pixels wide at 1024. A single opaque uniform color per compartment with crisp continuous very dark purple outlines and strongly differentiated neighboring fills. No gradient, shadows, textures, noise, stippling, scratch marks, hairlines, tiny cracks, inscriptions, signs, letters, numerals, text, signature, watermark, branding or copyrighted characters. No border or mockup.",
+    "generatedAtUtc": "2026-12-31T19:56:46+00:00",
+    "masterSha256": "12404e31e6233c2f01c264248c5f460c44fe836434cd094c9c65ff433156e5f3",
+    "segmentDensity": 4.4,
+    "colorMergeDeltaE": 12.0
+  },
+  "objectsCount": 0,
+  "contentHash": "cd71c749688ecd1d2f6218b8cc68b32356a38987d4bc8c2b5e68589b43cf4c7d",
+  "qa": {
+    "status": "draft-needs-human-review",
+    "passedGeometryChecks": true,
+    "humanReviewed": false
+  },
+  "checksums": {
+    "regions.json": "da6a557af1c70051be15cb3194d8b1d5db682db41cac34b92bb82730138e8a3b",
+    "palette.json": "ffa5259ecc28d12c4bf2d86004178fd2b5a958ef88fda02e3b3bbc769b233a84",
+    "paint.json": "53c7c93d48108a7b37b14478ea4845106fd6e561a14598ef9cdee29fc85f408c",
+    "colored.svg": "7e1f1c2af5069c8a446d030c4dc887b4771830a10c83b7d690faa32559ac2644",
+    "numbered.svg": "658b61d889b373769f5d2c6405ba2f85be41c39ea7865c537a2a08d0ed9b098e",
+    "linework.svg": "2f2f24eccb2173d0c2059c6cba43d2343ab10af7e294fb3a7a50c6fd597d0d9e",
+    "ink.svg": "0a10dfa8bc3c8f6733f9cd1570be8f162aa42a2921ec04facc42684b70d35e2d"
+  },
+  "exportKind": "runtime",
+  "runtime": {
+    "contract": "detailed-vector schema 2 (curves, gradients, per-region fill rules)",
+    "leanGeometry": true,
+    "contentHash": "cd71c749688ecd1d2f6218b8cc68b32356a38987d4bc8c2b5e68589b43cf4c7d"
+  }
+}
