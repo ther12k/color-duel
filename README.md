@@ -16,7 +16,7 @@ bun run start
 
 Open `http://127.0.0.1:4173`. Run `bun run dev:api` and `bun run dev` in separate terminals for Vite live reload at `http://127.0.0.1:3000`. The dev `/api` and `/artworks` routes still use Lugas.
 
-Open the Gallery card, choose **Start Solo**, select a number and click/tap a matching shape. Reload and use **Resume Solo**, or reopen completed art in **Album**. Solo and Studio saves stay on the device in separate records; only your fills contribute to the album. Arena duels always start empty. Daily is a practice signpost until a schedule exists.
+Open the Gallery card, choose **Start Solo**, select a number and activate a matching shape by tap, click, Enter, or Space. Reload and use **Resume Solo**, or reopen completed art in **Album**. Solo and Studio each keep a current draft and a finished copy on this device. **Play Again** and **New** start empty, and the next fill saves the new draft in place of any previous draft. Finishing a new draft doesn't replace an existing finished copy unless you choose **Replace finished**. Only your fills contribute to the album. Arena duels always start empty. Daily is a practice signpost until a schedule exists.
 
 ## Verify
 

@@ -4,7 +4,7 @@ import type { CatalogEntry } from '../contracts/pack';
 import { DuelGameScreen, type StartKind } from './components/duel/DuelGameScreen';
 import type { RoundMode } from './game/round';
 import { loadArtworkPack, loadArtworkPlayData } from './lib/artworkRepository';
-import { albumCount } from './platform/album';
+import { albumSaves } from './platform/album';
 import type { Artwork } from './types/game';
 
 const sections = [
@@ -98,7 +98,10 @@ export default function App() {
     window.scrollTo(0, 0);
   }
 
-  const album = entries.filter((entry) => albumCount(entry, 'solo') || albumCount(entry, 'studio'));
+  const album = entries.filter((entry) => (['solo', 'studio'] as const).some((mode) => {
+    const { draft, finished } = albumSaves(entry, mode);
+    return draft || finished;
+  }));
   const retry = () => setRevision((previous) => previous + 1);
   const galleryCard = (entry: CatalogEntry) => <button type="button" className="art-card" key={packKey(entry)} onClick={() => navigate(previewUrl(entry))}>
     <CardImage entry={entry} revision={revision} />
@@ -141,11 +144,13 @@ export default function App() {
             <div className="preview-art"><CardImage entry={chosen} revision={revision} /></div>
             <div className="preview-info"><p className="eyebrow"><Paintbrush size={17} /> {chosen.regionCount} regions · {chosen.paletteCount} colors</p><h1>{chosen.title}</h1><p>Tap a number to choose a color, then tap a matching region.</p>
               <div className="mode-list">{(['solo', 'studio'] as const).map((mode) => {
-                const saved = albumCount(chosen, mode);
+                const { draft, finished } = albumSaves(chosen, mode);
+                const saved = draft || finished;
                 const name = mode === 'solo' ? 'Solo' : 'Studio';
                 return <div key={mode} className="mode-option"><h2>{name}</h2><p>{mode === 'solo' ? 'Color by number without a timer.' : 'Paint freely with any color.'}</p>
                   <div className="action-row">
-                    {saved > 0 && <button className="action primary" disabled={loading} onClick={() => launch(chosen, mode, saved >= chosen.regionCount ? 'view' : 'resume')}>{saved >= chosen.regionCount ? `View finished ${name}` : `Resume ${name}`}</button>}
+                    {finished && <button className="action primary" disabled={loading} onClick={() => launch(chosen, mode, 'view')}>View finished {name}</button>}
+                    {draft && <button className="action primary" disabled={loading} onClick={() => launch(chosen, mode, 'resume')}>Resume {name}</button>}
                     <button className={saved ? 'action' : 'action primary'} disabled={loading} onClick={() => launch(chosen, mode)}>{saved ? `New ${name}` : `Start ${name}`}</button>
                   </div></div>;
               })}

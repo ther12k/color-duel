@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, Bot, Check, Clock3, Sparkles } from 'lucide-react';
-import { advanceRound, newRound, roundScore, type RoundEvent, type RoundMode } from '../../game/round';
-import { albumIdentity, readPlayableSave, savePlayerFill } from '../../platform/album';
+import { advanceRound, newRound, roundScore, type Round, type RoundEvent, type RoundMode } from '../../game/round';
+import { albumIdentity, readPlayableSave, savePlayerAttempt } from '../../platform/album';
 import type { Artwork } from '../../types/game';
 import { ArtworkReveal } from '../common/ArtworkPaint';
 import { ColoringCanvas } from './ColoringCanvas';
@@ -12,6 +12,8 @@ const messages = {
 };
 
 export type StartKind = 'fresh' | 'resume' | 'view';
+const savedOnDevice = 'Saved on this device';
+const saveFailed = 'Not saved — device storage is unavailable.';
 
 export function DuelGameScreen({ artwork, mode, start, onBack, onReplay }: {
   artwork: Artwork; mode: RoundMode; start: StartKind; onBack: () => void; onReplay: () => void;
@@ -22,15 +24,22 @@ export function DuelGameScreen({ artwork, mode, start, onBack, onReplay }: {
     seed: crypto.getRandomValues(new Uint32Array(1))[0], regions: artwork.regions.map(({ id, colorIndex }) => ({ id, number: colorIndex })),
     numbers: artwork.palette.map(({ number }) => number),
     studioColors: Object.fromEntries(artwork.palette.map(({ number, hex }) => [number, hex])),
-    resume: start === 'fresh' ? undefined : readPlayableSave(artwork, albumMode),
+    resume: start === 'fresh' ? undefined : readPlayableSave(artwork, albumMode, start === 'view' ? 'finished' : 'draft'),
   }));
   const live = useRef(round);
   const [zoom, setZoom] = useState(1);
   const [hint, setHint] = useState<number | null>(null);
   const [paint, setPaint] = useState('#a33667');
   const [notice, setNotice] = useState('');
-  const [saveStatus, setSaveStatus] = useState(start !== 'fresh' && round.restored.length ? 'Saved on this device' : 'Guest play · progress stays on this device');
+  const [saveStatus, setSaveStatus] = useState(round.restored.length ? savedOnDevice : 'Guest play · progress stays on this device');
+  const [needsReplacement, setNeedsReplacement] = useState(start === 'resume' && round.outcome === 'complete');
   const isDuel = mode === 'smart-duel';
+
+  function persist(next: Round, replace = false) {
+    const slot = savePlayerAttempt(artwork, albumMode, { regionIds: [...next.restored, ...next.filled], customColors: next.paints }, replace);
+    setSaveStatus(slot ? savedOnDevice : saveFailed);
+    if (slot) setNeedsReplacement(slot === 'draft' && next.outcome === 'complete');
+  }
 
   function dispatch(event: RoundEvent) {
     const previous = live.current;
@@ -40,8 +49,7 @@ export function DuelGameScreen({ artwork, mode, start, onBack, onReplay }: {
     setRound(next);
     if (event.type !== 'fill' || (next.outcome && next.filled === previous.filled)) return;
     if (next.filled !== previous.filled || next.paints !== previous.paints) {
-      const saved = savePlayerFill(artwork, albumMode, event.regionId, next.paints[event.regionId]);
-      setSaveStatus(saved ? 'Saved on this device' : 'Not saved — device storage is unavailable.');
+      persist(next);
       setNotice('');
       setHint(null);
     } else if (next.mistakes !== previous.mistakes) {
@@ -86,7 +94,12 @@ export function DuelGameScreen({ artwork, mode, start, onBack, onReplay }: {
       <h2>{messages[round.outcome]}</h2>
       {isDuel ? <p>{score.player} points for you · {score.bot} for the local bot. {round.outcome === 'no-contest' ? 'No player fills. ' : ''}Practice round — no rewards.</p> : <p>{saveStatus}</p>}
       {finished.length === total && <ArtworkReveal artwork={artwork} customColors={round.paints} />}
-      <button className="action primary" type="button" onClick={onReplay}>{isDuel ? 'Rematch' : 'Play Again'}</button>
+      {needsReplacement && <p>Your previous finished picture stays in the album unless you replace it.</p>}
+      <div className="action-row result-actions">
+        {needsReplacement && <button className="action" type="button" onClick={() => persist(round, true)}>Replace finished {title}</button>}
+        {!isDuel && !needsReplacement && saveStatus === saveFailed && <button className="action" type="button" onClick={() => persist(round)}>Retry save</button>}
+        <button className="action primary" type="button" onClick={onReplay}>{isDuel ? 'Rematch' : 'Play Again'}</button>
+      </div>
     </div> : <>
       <div className="canvas-stage">
         <ColoringCanvas artwork={artwork} mode={mode} filledRegionIds={finished} selectedColorIndex={round.selection.number}

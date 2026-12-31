@@ -1,3 +1,5 @@
+import type { BoundaryEdge, EdgeStyles } from '../../contracts/pack';
+
 export type GameMode =
   | 'smart-duel'
   | 'speed-duel'
@@ -98,7 +100,8 @@ export interface Artwork {
   title: string;
   subtitle?: string;
   artist?: string;
-  category:
+  category: string;
+  categoryGroup?:
     | 'Cozy'
     | 'Fantasy'
     | 'Nature'
@@ -169,7 +172,8 @@ export interface Artwork {
   // partitions). Rendered as a dotted overlay so they read differently from
   // the real contours; never tappable and never part of progress.
   cutPaths?: string[];
-  artworkEdges?: Array<{ id: string; d: string; leftRegion: string | null; rightRegion: string | null }>;
+  boundaryEdges?: BoundaryEdge[];
+  edgeStyles?: EdgeStyles;
   detailNote?: string;
   hiddenPolygonsCount?: number;
   viewBox: string;

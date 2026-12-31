@@ -10,6 +10,7 @@ const entry = entries.find((candidate) => candidate.id === id);
 assert(entry, `${id} missing in catalog`);
 const artwork = await loadArtworkPlayData(entry, origin);
 assert.equal(artwork.regions.length, entry.regionCount);
+assert.equal(artwork.category, entry.category);
 assert(artwork.underpainting?.paths.length);
 const render = (filledRegionIds: string[]) => renderToStaticMarkup(<ColoringCanvas artwork={artwork} filledRegionIds={filledRegionIds}
   selectedColorIndex={1} mode="solo" isPeeking={false} hintActiveForColor={null}
@@ -23,5 +24,6 @@ assert.doesNotMatch(after, /<text[^>]*>1<\/text>/);
 assert.match(after, /<text[^>]*>2<\/text>/);
 assert.match(after, /<text[^>]*>3<\/text>/);
 assert.match(after, /fill="#4C7FE8"[^>]* stroke="#29383E" stroke-width="1.2"/);
-assert.match(after, /id="cuts-qa-composition"[^>]* stroke-dasharray=/);
+assert.match(after, /<path id="region-r-00002"[^>]* stroke="none"/);
+assert.match(after, /<path d="M 40,290 L 40,230"[^>]* stroke="#7A8C94" stroke-width="0.85" stroke-dasharray="3 2.2"/);
 console.log(`Real Lugas → parser → SVG: ${id} ${entry.version}, exact mask, remaining labels, strokes and subdivision verified`);

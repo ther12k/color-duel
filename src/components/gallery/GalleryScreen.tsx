@@ -29,11 +29,11 @@ export function GalleryScreen({ artworks, user, onSelectArtwork }: GalleryScreen
   const normalizedQuery = query.trim().toLowerCase();
 
   const categories = CATEGORIES.filter(
-    (c) => c === 'All' || families.some((family) => family.variants.some((art) => art.category === c))
+    (c) => c === 'All' || families.some((family) => family.variants.some((art) => (art.categoryGroup ?? art.category) === c))
   );
 
   const filteredFamilies = useMemo(() => families.filter((family) => {
-    const matchesCategory = category === 'All' || family.variants.some((art) => art.category === category);
+    const matchesCategory = category === 'All' || family.variants.some((art) => (art.categoryGroup ?? art.category) === category);
     const matchesQuery = normalizedQuery === '' || family.variants.some((art) =>
       art.title.toLowerCase().includes(normalizedQuery) ||
       (art.subtitle ?? '').toLowerCase().includes(normalizedQuery)

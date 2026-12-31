@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { Lightbulb, LayoutGrid, X, Pipette } from 'lucide-react';
 import { ColorPaletteItem } from '../../types/game';
 import { cn } from '../../lib/utils';
@@ -15,12 +15,13 @@ interface PaletteBarProps {
   onUseHint: () => void;
 }
 
-/** True when a hex is light enough to need dark text on the swatch. */
-function isLightHex(hex: string): boolean {
-  const h = hex.toLowerCase();
-  return (
-    h.includes('fff') || h.includes('ffe') || h.includes('ffd') || h.includes('fee')
-  );
+function swatchForeground(hex: string): string {
+  const [red, green, blue] = [1, 3, 5].map((offset) => {
+    const channel = parseInt(hex.slice(offset, offset + 2), 16) / 255;
+    return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+  });
+  const luminance = 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+  return (luminance + 0.05) / 0.05 >= 1.05 / (luminance + 0.05) ? '#000000' : '#FFFFFF';
 }
 
 export function PaletteBar({
@@ -34,8 +35,9 @@ export function PaletteBar({
   onSelectCustomColor,
   onUseHint,
 }: PaletteBarProps) {
-  const [gridOpen, setGridOpen] = useState(false);
   const rowRef = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const sheet = useRef<HTMLDialogElement>(null);
 
   const remainingOf = (item: ColorPaletteItem) => remainingCountByColor[item.number] ?? 1;
 
@@ -56,32 +58,36 @@ export function PaletteBar({
   useEffect(() => {
     rowRef.current
       ?.querySelector(`#palette-color-${selectedColorIndex}`)
-      ?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      ?.scrollIntoView({ inline: 'center', block: 'nearest' });
   }, [selectedColorIndex]);
 
   const renderSwatch = (item: ColorPaletteItem, size: 'bar' | 'grid') => {
     const isSelected = item.number === selectedColorIndex;
     const remaining = remainingOf(item);
     const isFinished = remaining === 0;
-    const isLight = isLightHex(item.hex);
+    const swatch = {
+      type: 'button' as const,
+      'aria-label': `Color ${item.number}, ${remaining} remaining`,
+      'aria-pressed': isSelected,
+      style: { backgroundColor: item.hex, color: swatchForeground(item.hex) },
+    };
 
     if (size === 'grid') {
       return (
         <button
           key={item.number}
+          {...swatch}
           id={`palette-grid-color-${item.number}`}
           onClick={() => {
             onSelectColor(item.number);
-            setGridOpen(false);
+            sheet.current?.close();
           }}
           className={cn(
             'relative aspect-square rounded-2xl flex items-center justify-center font-sans font-extrabold text-lg transition-all duration-150 active:scale-95 cursor-pointer shadow-xs',
-            isSelected && 'ring-[3px] ring-teal-600 ring-offset-2 ring-offset-white',
-            isFinished && 'opacity-35 grayscale-70'
+            isSelected && 'ring-[3px] ring-teal-600 ring-offset-2 ring-offset-white'
           )}
-          style={{ backgroundColor: item.hex }}
         >
-          <span className={isLight ? 'text-slate-900' : 'text-white'}>
+          <span>
             {isFinished ? '✓' : item.number}
           </span>
           {!isFinished && remaining > 0 && (
@@ -96,17 +102,16 @@ export function PaletteBar({
     return (
       <button
         key={item.number}
+        {...swatch}
         id={`palette-color-${item.number}`}
         onClick={() => onSelectColor(item.number)}
         className={cn(
           'relative flex items-center justify-center shrink-0 w-12 h-12 rounded-full font-sans font-extrabold text-[17px] transition-all duration-200 cursor-pointer shadow-xs active:scale-95',
           isSelected &&
-            'ring-[3px] ring-teal-600 ring-offset-[3px] ring-offset-[#F4F6FB] scale-105 shadow-md',
-          isFinished && 'opacity-40 grayscale-30'
+            'ring-[3px] ring-teal-600 ring-offset-[3px] ring-offset-[#F4F6FB] scale-105 shadow-md'
         )}
-        style={{ backgroundColor: item.hex }}
       >
-        <span className={cn('drop-shadow-xs', isLight ? 'text-slate-900' : 'text-white')}>
+        <span>
           {isFinished ? '✓' : item.number}
         </span>
 
@@ -133,7 +138,7 @@ export function PaletteBar({
           {isStudio && (
             <label
               className={cn(
-                'relative flex flex-col items-center justify-center w-11 h-11 rounded-full border border-slate-200/70 bg-white text-slate-600 shadow-xs cursor-pointer transition-transform active:scale-95',
+                'custom-paint relative flex flex-col items-center justify-center w-11 h-11 rounded-full border border-slate-200/70 bg-white text-slate-600 shadow-xs cursor-pointer transition-transform active:scale-95',
                 selectedColorIndex === -1 && 'ring-[3px] ring-teal-600 ring-offset-2 ring-offset-[#F4F6FB]'
               )}
               title="Choose custom color"
@@ -152,8 +157,12 @@ export function PaletteBar({
           )}
           {/* Full palette grid — with 40+ colors the strip alone is unusable */}
           <button
+            ref={trigger}
+            type="button"
             id="duel-palette-grid-btn"
-            onClick={() => setGridOpen(true)}
+            aria-haspopup="dialog"
+            aria-controls="full-palette"
+            onClick={() => sheet.current?.showModal()}
             className="flex flex-col items-center justify-center w-11 h-11 rounded-full bg-white border border-slate-200/70 text-slate-600 transition-transform active:scale-95 cursor-pointer shadow-xs"
           >
             <LayoutGrid className="w-4 h-4" />
@@ -180,35 +189,47 @@ export function PaletteBar({
       </div>
 
       {/* Full palette grid sheet */}
-      {gridOpen && (
-        <div
-          className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-end justify-center"
-          onClick={() => setGridOpen(false)}
-        >
-          <div
-            className="w-full max-w-md bg-white rounded-t-3xl p-4 pb-6 shadow-2xl max-h-[70vh] overflow-y-auto"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between mb-3">
-              <div>
-                <h3 className="font-display font-bold text-slate-800 text-sm">Pick a color</h3>
-                <p className="text-[11px] text-slate-400 font-sans">
-                  Tap the number on the canvas anytime to switch instantly
-                </p>
-              </div>
-              <button
-                onClick={() => setGridOpen(false)}
-                className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 cursor-pointer active:scale-95 transition-transform"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <div className="grid grid-cols-6 gap-2.5">
-              {orderedPalette.map((item) => renderSwatch(item, 'grid'))}
-            </div>
+      <dialog
+        ref={sheet}
+        id="full-palette"
+        aria-labelledby="full-palette-title"
+        aria-modal="true"
+        className="palette-sheet w-full max-w-md bg-white rounded-t-3xl p-4 pb-6 shadow-2xl max-h-[70vh] overflow-y-auto"
+        onClose={() => trigger.current?.focus({ preventScroll: true })}
+        onClick={(event) => {
+          const dialog = event.currentTarget;
+          const { left, right, top, bottom } = dialog.getBoundingClientRect();
+          if (event.target === dialog && (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom)) dialog.close();
+        }}
+        onKeyDown={(event) => {
+          if (event.key !== 'Tab') return;
+          const buttons = event.currentTarget.querySelectorAll('button:not(:disabled)');
+          const first = buttons[0];
+          const last = buttons[buttons.length - 1];
+          if (event.target !== (event.shiftKey ? first : last)) return;
+          event.preventDefault();
+          const next = event.shiftKey ? last : first;
+          if (next instanceof HTMLElement) next.focus();
+        }}
+      >
+        <div className="flex items-center justify-between mb-3">
+          <div>
+            <h3 id="full-palette-title" className="font-display font-bold text-slate-800 text-sm">Pick a color</h3>
+            <p className="text-[11px] text-[#475569] font-sans">Tap the number on the canvas anytime to switch instantly</p>
           </div>
+          <button
+            type="button"
+            aria-label="Close palette"
+            onClick={() => sheet.current?.close()}
+            className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 cursor-pointer active:scale-95 transition-transform"
+          >
+            <X className="w-4 h-4" />
+          </button>
         </div>
-      )}
+        <div className="grid grid-cols-6 gap-2.5">
+          {orderedPalette.map((item) => renderSwatch(item, 'grid'))}
+        </div>
+      </dialog>
     </>
   );
 }

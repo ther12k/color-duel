@@ -94,7 +94,8 @@ export interface VectorRegionsFile {
   regions: VectorRegion[];
   /** Artificial bisector edges from subdivide_master_regions.mjs. */
   cuts?: string[];
-  edges?: Array<{ id: string; d: string; kind: 'artwork' | 'subdivision'; leftRegion: string | null; rightRegion: string | null }>;
+  edges?: Artwork['boundaryEdges'];
+  boundaryStyle?: Artwork['edgeStyles'];
   decorations?: Array<{ id: string; paletteId: number; d: string; fillRule?: 'nonzero' | 'evenodd' }>;
   detailPaths?: Array<{ id?: string; d: string; stroke?: string; strokeWidth?: number; opacity?: number }>;
 }
@@ -121,6 +122,7 @@ export interface LoadVectorPackageOptions {
   title?: string;
   category?: Artwork['category'];
   difficulty?: Artwork['difficulty'];
+  difficultyTier?: string;
   defaultDurationSeconds?: number;
   likes?: string;
   /** Catalog-provided card image; overrides manifest-derived thumbnails. */
@@ -128,7 +130,7 @@ export interface LoadVectorPackageOptions {
 }
 
 /** Map free-form package categories onto the app's category union. */
-function mapCategory(raw: string | undefined): Artwork['category'] {
+function mapCategory(raw: string | undefined): NonNullable<Artwork['categoryGroup']> {
   const c = (raw || '').toLowerCase();
   if (c === 'cozy') return 'Cozy';
   if (c === 'mandala') return 'Mandala';
@@ -198,7 +200,9 @@ export function parseVectorPackage(
     throw new Error('Invalid vector artwork package: missing id/title/viewBox');
   }
   const { baseUrl = '', loadOptions = {}, manifestUrl } = opts;
-  const rawDifficulty = difficultyTier(manifest.difficulty, manifest.difficultyLabel);
+  const rawDifficulty = loadOptions.difficultyTier ?? difficultyTier(manifest.difficulty, manifest.difficultyLabel);
+  const category = loadOptions.category ?? manifest.category;
+  const categoryGroup = mapCategory(category);
   const assetUrl = (p?: string) => (p ? `${baseUrl.replace(/\/$/, '')}/${p}` : undefined);
 
   const { fitTransform, fitParams } = computeCanvasFit(manifest.viewBox);
@@ -273,7 +277,8 @@ export function parseVectorPackage(
     // and never applied across versions (progressStore contract).
     contentVersion: manifest.version,
     subtitle: manifest.description,
-    category: loadOptions.category ?? mapCategory(manifest.category),
+    category: category ?? categoryGroup,
+    categoryGroup,
     likes: loadOptions.likes ?? '0',
     // Thumbnail: the pack's numbered lineart raster (numberedPreview, or the
     // older thumbnail field when it already pointed at a numbered preview) —
@@ -319,8 +324,9 @@ export function parseVectorPackage(
     boundaryStrokeWidth:
       manifest.rendering?.boundaryStrokeWidth ?? (isSmooth ? 1.1 : undefined),
     boundaryStroke: manifest.rendering?.boundaryStroke,
-    cutPaths: regionsFile?.edges?.length ? regionsFile.edges.filter((edge) => edge.kind === 'subdivision').map((edge) => edge.d) : regionsFile?.cuts,
-    artworkEdges: regionsFile?.edges?.filter((edge) => edge.kind === 'artwork'),
+    cutPaths: regionsFile?.edges?.length ? undefined : regionsFile?.cuts,
+    boundaryEdges: regionsFile?.edges,
+    edgeStyles: regionsFile?.boundaryStyle,
     labelStrokeWidth: manifest.rendering?.labelStrokeWidth,
     labelFontWeight: manifest.rendering?.labelFontWeight,
     declaredRegionCount: lazy ? manifest.regionCount : undefined,

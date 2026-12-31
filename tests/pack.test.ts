@@ -22,8 +22,10 @@ describe('lean runtime contract', () => {
     expect(raw.difficulty).toBe('Hard');
     expect(raw.regions[0].colorIndex).toBe(99);
     expect(raw.regions[2].fillRule).toBe('nonzero');
-    expect(raw.cutPaths).toHaveLength(1);
-    expect(raw.artworkEdges).toHaveLength(4);
+    expect(raw.category).toBe(manifest.category);
+    expect(raw.boundaryEdges?.filter(({ kind }) => kind === 'subdivision')).toHaveLength(1);
+    expect(raw.boundaryEdges?.filter(({ kind }) => kind === 'artwork')).toHaveLength(4);
+    expect(raw.edgeStyles).toEqual({ artwork: { stroke: '#29383E', strokeWidth: 1.6 }, subdivision: { stroke: '#7A8C94', strokeWidth: 0.85, dash: '3 2.2' } });
     expect(raw.underpainting?.paths[0]).toMatchObject({ z: 0, fill: '#4C7FE8', stroke: '#29383E', strokeWidth: 1.2 });
     const override = parseVectorPackage({ ...manifest, difficulty: 'easy' }, geometry, palette, paint, { loadOptions: { difficulty: 'Hard', thumbnail: entry.thumbnail } });
     expect(override).toMatchObject({ difficultyTier: 'easy', difficulty: 'Hard', thumbnail: entry.thumbnail });

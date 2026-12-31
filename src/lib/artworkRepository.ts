@@ -33,9 +33,9 @@ export async function loadArtworkPlayData(entry: CatalogEntry, origin: string, s
     return [file, await response.arrayBuffer()];
   }))) as PackBytes;
   const { manifest, geometry, paint, palette } = await readPack(entry, files);
-  const difficulty = entry.difficulty === undefined ? undefined : mapDifficulty(difficultyTier(entry.difficulty));
+  const tier = entry.difficulty === undefined ? undefined : difficultyTier(entry.difficulty);
   const artwork = parseVectorPackage(manifest, geometry, palette, paint, {
-    baseUrl: folder, loadOptions: { title: entry.title, thumbnail: entry.thumbnail, difficulty },
+    baseUrl: folder, loadOptions: { title: entry.title, category: entry.category, thumbnail: entry.thumbnail, difficultyTier: tier },
   });
   return {
     ...artwork,

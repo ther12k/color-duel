@@ -67,6 +67,10 @@ export const manifestSchema = z.object({
   contentHash: digest,
 });
 
+const edgeStyle = z.object({
+  stroke: hex, strokeWidth: z.number().nonnegative(),
+  dash: z.string().regex(/^(?:none|(?:\d*\.)?\d+(?:(?:\s*,\s*|\s+)(?:\d*\.)?\d+)*)$/).optional(),
+});
 export const geometrySchema = z.object({
   schemaVersion: z.literal(2), geometrySchema: z.literal(2), artworkId: id, artworkVersion: version, viewBox,
   regions: z.array(z.object({
@@ -74,7 +78,10 @@ export const geometrySchema = z.object({
     label: z.object({ x: z.number(), y: z.number(), fontSize: z.number().positive().optional(), minScreenPx: z.number().positive().optional() }),
   })).min(1),
   edges: z.array(z.object({ id, d: path, kind: z.enum(['artwork', 'subdivision']), leftRegion: id.nullable(), rightRegion: id.nullable() })).optional(),
+  boundaryStyle: z.object({ artwork: edgeStyle.nullish(), subdivision: edgeStyle.nullish() }).optional(),
 });
+export type BoundaryEdge = NonNullable<z.infer<typeof geometrySchema>['edges']>[number];
+export type EdgeStyles = NonNullable<z.infer<typeof geometrySchema>['boundaryStyle']>;
 
 const unit = z.number().min(0).max(1);
 const stop = z.object({ offset: unit, color: hex });

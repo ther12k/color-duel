@@ -1,6 +1,8 @@
 import { execFileSync } from 'node:child_process';
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import sample from '../public/artworks/catalog.json' with { type: 'json' };
+import geometry from '../public/artworks/qa-composition/0.1.5/regions.json' with { type: 'json' };
 
 const pack = sample.artworks[0];
 const packPath = pack.manifest.replace('/artwork.json', '');
@@ -17,6 +19,7 @@ async function choose(locator: Locator, touch: boolean) {
 }
 
 async function tapRegion(page: Page, index: number, touch: boolean) {
+  await expect(mask(page, probes[index].id)).toBeVisible();
   const point = await page.evaluate(({ id, x, y }) => {
     const region = document.querySelector<SVGPathElement>(`#region-${id}`);
     const transform = region?.getScreenCTM();
@@ -245,4 +248,350 @@ test('slow pack is cancelled on exit; a device write failure is visible and neve
   await expect(page.getByRole('status')).toHaveText('Not saved — device storage is unavailable.');
   await page.reload();
   await expect(page.getByRole('button', { name: 'Resume Solo' })).toHaveCount(0);
+});
+
+function action(page: Page, name: string) { return page.getByRole('button', { name, exact: true }); }
+function custom(page: Page) { return page.getByLabel('Custom paint color'); }
+function finished(page: Page) { return page.getByRole('img', { name: `Finished ${packTitle}` }); }
+function progress(page: Page) { return page.getByTestId('player-progress'); }
+
+test('CD-01: Play Again keeps the finished Studio painting until explicit replacement', async ({ page }, info) => {
+  const touch = info.project.name === 'touch';
+  await openSample(page, touch);
+  await choose(action(page, 'Start Studio'), touch);
+  await custom(page).fill('#aabbcc');
+  for (const index of [0, 1, 2]) await tapRegion(page, index, touch);
+  await expect(finished(page).locator('path[fill="#aabbcc"]')).toHaveCount(3);
+  await choose(action(page, 'Play Again'), touch);
+  await expect(progress(page)).toHaveText('0/3');
+  await custom(page).fill('#abcd12');
+  await tapRegion(page, 0, touch);
+  await page.reload();
+  await choose(action(page, 'View finished Studio'), touch);
+  await expect(finished(page).locator('path[fill="#aabbcc"]')).toHaveCount(3);
+  await choose(action(page, 'Back to artwork'), touch);
+  await choose(action(page, 'Resume Studio'), touch);
+  await expect(progress(page)).toHaveText('1/3');
+  await expect(mask(page)).toHaveAttribute('fill', '#abcd12');
+  await custom(page).fill('#abcd12');
+  for (const index of [1, 2]) await tapRegion(page, index, touch);
+  await page.reload();
+  await choose(action(page, 'View finished Studio'), touch);
+  await expect(finished(page).locator('path[fill="#aabbcc"]')).toHaveCount(3);
+  await choose(action(page, 'Back to artwork'), touch);
+  await choose(action(page, 'Resume Studio'), touch);
+  await expect(finished(page).locator('path[fill="#abcd12"]')).toHaveCount(3);
+  await choose(action(page, 'Replace finished Studio'), touch);
+  await page.reload();
+  await expect(action(page, 'Resume Studio')).toHaveCount(0);
+  await choose(action(page, 'View finished Studio'), touch);
+  await expect(finished(page).locator('path[fill="#abcd12"]')).toHaveCount(3);
+});
+
+for (const mode of ['Solo', 'Studio'] as const) {
+  test(`CD-01: New ${mode} never merges a previous partial draft`, async ({ page }, info) => {
+    const touch = info.project.name === 'touch';
+    await openSample(page, touch);
+    await choose(action(page, `Start ${mode}`), touch);
+    if (mode === 'Studio') await custom(page).fill('#aabbcc');
+    await tapRegion(page, 0, touch);
+    await choose(action(page, 'Back to artwork'), touch);
+    await choose(action(page, `New ${mode}`), touch);
+    await expect(progress(page)).toHaveText('0/3');
+    if (mode === 'Studio') await custom(page).fill('#abcd12');
+    else await choose(page.locator('#palette-color-2'), touch);
+    await tapRegion(page, 1, touch);
+    await page.reload();
+    await choose(action(page, `Resume ${mode}`), touch);
+    await expect(progress(page)).toHaveText('1/3');
+    await expect(mask(page)).not.toHaveAttribute('fill', mode === 'Studio' ? '#aabbcc' : 'transparent');
+    await expect(mask(page, probes[1].id)).toHaveAttribute('fill', mode === 'Studio' ? '#abcd12' : 'transparent');
+  });
+
+  test(`CD-02: ${mode} retries the complete snapshot after the first write fails`, async ({ page }, info) => {
+    const touch = info.project.name === 'touch';
+    const colors = ['#aabbcc', '#abcd12', '#123abc'];
+    await page.addInitScript(() => {
+      const original = Storage.prototype.setItem;
+      let first = true;
+      Storage.prototype.setItem = function (key, value) {
+        if (key.startsWith('color-duel:album:') && first) {
+          first = false;
+          throw new DOMException('Quota exceeded', 'QuotaExceededError');
+        }
+        return original.call(this, key, value);
+      };
+    });
+    await openSample(page, touch);
+    await choose(action(page, `Start ${mode}`), touch);
+    for (const index of [0, 1, 2]) {
+      if (mode === 'Studio') await custom(page).fill(colors[index]);
+      await tapRegion(page, index, touch);
+      if (index === 0) await expect(page.getByRole('status')).toHaveText('Not saved — device storage is unavailable.');
+    }
+    await expect(progress(page)).toHaveText('3/3');
+    await expect(page.getByText('Saved on this device', { exact: true })).toBeVisible();
+    await page.reload();
+    await expect(action(page, `View finished ${mode}`)).toBeVisible();
+    await choose(action(page, `View finished ${mode}`), touch);
+    await expect(progress(page)).toHaveText('3/3');
+    await expect(finished(page)).toBeVisible();
+    if (mode === 'Studio') for (const color of colors) await expect(finished(page).locator(`path[fill="${color}"]`)).toHaveCount(1);
+  });
+}
+
+const regionAction = (page: Page, number: number, filled = false) => action(page, `Region ${number}, color ${number}, ${filled ? 'filled' : 'unfilled'}`);
+
+test('CD-03: keyboard-only paint, repaint and duel scoring use the same rules', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'Keyboard navigation is viewport independent');
+  await page.goto('/');
+  await page.getByRole('button', { name: new RegExp(packTitle) }).focus();
+  await page.keyboard.press('Enter');
+  await action(page, 'Start Solo').focus();
+  await page.keyboard.press('Enter');
+  await action(page, '1.0x').focus();
+  await page.keyboard.press('Tab');
+  await expect(regionAction(page, 1)).toBeFocused();
+  await expect(regionAction(page, 1)).not.toHaveCSS('outline-style', 'none');
+  await page.keyboard.press('Enter');
+  await expect(regionAction(page, 1, true)).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(regionAction(page, 2)).toBeFocused();
+  await page.keyboard.press('Space');
+  await page.keyboard.press('Tab');
+  await expect(regionAction(page, 3)).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(finished(page)).toBeVisible();
+
+  await action(page, 'Back to artwork').press('Enter');
+  await action(page, 'Start Studio').press('Enter');
+  await regionAction(page, 1).press('Space');
+  await expect(regionAction(page, 1, true)).toBeFocused();
+  await action(page, 'Color 2, 1 remaining').press('Enter');
+  await regionAction(page, 1, true).press('Enter');
+  await expect(mask(page)).toHaveAttribute('fill', '#CC8844');
+  await expect(progress(page)).toHaveText('1/3');
+
+  await action(page, 'Back to artwork').press('Enter');
+  await page.clock.install();
+  await action(page, 'Start Smart Duel').press('Enter');
+  await regionAction(page, 2).press('Space');
+  await expect(page.getByRole('status')).toHaveText('Wrong number · −5 points');
+  await expect(progress(page)).toHaveText('0/3');
+  await regionAction(page, 1).press('Enter');
+  await regionAction(page, 1, true).press('Space');
+  await expect(page.getByTestId('player-score')).toHaveText('5');
+  await expect(progress(page)).toHaveText('1/3');
+});
+
+test('CD-04: palette dialog contains keyboard focus, names controls and restores focus', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'Keyboard navigation is viewport independent');
+  await openSample(page, false);
+  await action(page, 'Start Studio').click();
+  await page.locator('#duel-palette-grid-btn').focus();
+  await page.keyboard.press('Shift+Tab');
+  await expect(custom(page)).toBeFocused();
+  await expect(page.locator('label', { has: custom(page) })).not.toHaveCSS('outline-style', 'none');
+  await page.keyboard.press('Tab');
+  const all = page.locator('#duel-palette-grid-btn');
+  await expect(all).toBeFocused();
+  await page.keyboard.press('Enter');
+  const dialog = page.getByRole('dialog', { name: 'Pick a color' });
+  const close = dialog.getByRole('button', { name: 'Close palette' });
+  const last = dialog.getByRole('button', { name: 'Color 3, 1 remaining' });
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toHaveAttribute('aria-modal', 'true');
+  await expect(close).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
+  await expect(last).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(close).toBeFocused();
+  await expect(dialog).toMatchAriaSnapshot(`
+    - dialog "Pick a color":
+      - heading "Pick a color"
+      - paragraph: Tap the number on the canvas anytime to switch instantly
+      - button "Close palette"
+      - button "Color 1, 1 remaining" [pressed]
+      - button "Color 2, 1 remaining"
+      - button "Color 3, 1 remaining"
+  `);
+  expect((await new AxeBuilder({ page }).include('#full-palette').withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()).violations).toEqual([]);
+  await last.press('Enter');
+  await expect(dialog).toHaveCount(0);
+  await expect(all).toBeFocused();
+  await expect(action(page, 'Color 3, 1 remaining')).toHaveAttribute('aria-pressed', 'true');
+  await all.press('Enter');
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+  await expect(all).toBeFocused();
+});
+
+test('CD-05: compact and expanded swatches and palette help meet text contrast', async ({ page }, info) => {
+  const touch = info.project.name === 'touch';
+  await openSample(page, touch);
+  await choose(action(page, 'Start Solo'), touch);
+  for (const colorScheme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme });
+    for (const layout of ['bar', 'grid'] as const) {
+      if (layout === 'grid') await choose(page.locator('#duel-palette-grid-btn'), touch);
+      for (const number of [1, 2, 3]) {
+        const swatch = page.locator(`#palette-${layout === 'grid' ? 'grid-' : ''}color-${number}`);
+        expect.soft(await contrast(swatch.getByText(String(number), { exact: true }).first()), `${colorScheme} ${layout} color ${number}`).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+    expect.soft(await contrast(page.getByText(/Tap the number on the canvas/)), `${colorScheme} sheet help`).toBeGreaterThanOrEqual(4.5);
+    await page.keyboard.press('Escape');
+    if (await page.locator('#palette-grid-color-1').isVisible()) await page.locator('#palette-grid-color-1').click();
+  }
+});
+
+function contrast(text: Locator) {
+  return text.evaluate((element) => {
+    const luminance = (color: string) => {
+      const channels = color.match(/[\d.]+/g)!.slice(0, 3).map((value) => {
+        const channel = Number(value) / 255;
+        return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
+    };
+    let surface: Element | null = element;
+    while (surface && getComputedStyle(surface).backgroundColor === 'rgba(0, 0, 0, 0)') surface = surface.parentElement;
+    if (!surface) throw new Error('No painted background');
+    const levels = [luminance(getComputedStyle(element).color), luminance(getComputedStyle(surface).backgroundColor)];
+    return (Math.max(...levels) + 0.05) / (Math.min(...levels) + 0.05);
+  });
+}
+
+test('CD-06: every navigation button and label reflows at 320px and 200% text', async ({ page }, info) => {
+  const touch = info.project.name === 'touch';
+  await page.setViewportSize({ width: 320, height: 780 });
+  await page.goto('/');
+  for (const rootSize of ['100%', '200%']) {
+    await page.locator('html').evaluate((element, size) => { element.style.fontSize = size; }, rootSize);
+    for (const label of ['Gallery', 'Arena', 'Daily', 'Album']) {
+      const button = action(page, label);
+      const box = await button.evaluate((element) => {
+        const range = document.createRange();
+        range.selectNode(element.lastChild!);
+        const text = range.getBoundingClientRect();
+        const button = element.getBoundingClientRect();
+        return { left: Math.min(text.left, button.left), right: Math.max(text.right, button.right), viewport: document.documentElement.clientWidth };
+      });
+      expect.soft(box.left, `${label} at ${rootSize}`).toBeGreaterThanOrEqual(0);
+      expect.soft(box.right, `${label} at ${rootSize}`).toBeLessThanOrEqual(box.viewport);
+      if (box.left >= 0 && box.right <= box.viewport) {
+        await choose(button, touch);
+        await expect(button).toHaveAttribute('aria-current', 'page');
+      }
+    }
+    expect.soft(await page.evaluate(() => ({ x: window.scrollX, width: document.documentElement.scrollWidth }))).toEqual({ x: 0, width: 320 });
+  }
+});
+
+test('CD-07: Hint is static for reduced motion and stops on its own otherwise', async ({ page }, info) => {
+  const touch = info.project.name === 'touch';
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await openSample(page, touch);
+  await choose(action(page, 'Start Solo'), touch);
+  await choose(page.locator('#duel-hint-btn'), touch);
+  await expect(mask(page)).toHaveAttribute('fill', '#FEF08A');
+  await expect.soft(mask(page)).toHaveCSS('animation-name', 'none', { timeout: 800 });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await expect(mask(page)).not.toHaveCSS('animation-name', 'none');
+  await expect.soft(mask(page)).not.toHaveCSS('animation-iteration-count', 'infinite', { timeout: 800 });
+  await expect.poll(() => mask(page).evaluate((element) => element.getAnimations().some((animation) => animation.playState === 'running')), { timeout: 5000 }).toBe(false);
+  await expect(mask(page)).toHaveAttribute('fill', '#FEF08A');
+  await expect(progress(page)).toHaveText('0/3');
+});
+
+test('CD-09: authored edges have rendered gaps and solid contours at fit and zoom before and after paint', async ({ page }, info) => {
+  const touch = info.project.name === 'touch';
+  await openSample(page, touch);
+  await choose(action(page, 'Start Studio'), touch);
+  const canvas = page.locator('.canvas-stage svg').filter({ has: mask(page, probes[1].id) });
+  const dashed = canvas.locator(`path[d="${geometry.edges.find(({ id }) => id === 'e-0003')!.d}"]`).last();
+  const solid = canvas.locator(`path[d="${geometry.edges.find(({ id }) => id === 'e-0002')!.d}"]`).last();
+  const region = mask(page, probes[1].id);
+  for (const painted of [false, true]) {
+    if (painted) {
+      await custom(page).fill('#abcd12');
+      await tapRegion(page, 1, touch);
+      await expect(region).toHaveAttribute('fill', '#abcd12');
+    }
+    expect.soft(await region.evaluate((element) => getComputedStyle(element).stroke)).toBe('none');
+    expect.soft(await dashed.evaluate((element) => getComputedStyle(element).strokeDasharray)).toBe('3px, 2.2px');
+    expect.soft(await dashed.evaluate((element) => getComputedStyle(element).strokeWidth)).toBe('0.85px');
+    expect.soft(await solid.count()).toBe(1);
+    if (await solid.count()) {
+      expect.soft(await solid.evaluate((element) => getComputedStyle(element).stroke)).toBe('rgb(41, 56, 62)');
+      expect.soft(await solid.evaluate((element) => getComputedStyle(element).strokeDasharray)).toBe('none');
+    }
+    for (const zoom of [false, true]) {
+      if (zoom) {
+        const anchor = await region.evaluate((element: SVGPathElement) => {
+          const { x, y } = new DOMPoint(82, 285).matrixTransform(element.getScreenCTM()!);
+          return { x, y };
+        });
+        await page.mouse.move(anchor.x, anchor.y);
+        await page.mouse.wheel(0, -300);
+        await expect(action(page, '1.8x')).toBeVisible();
+      }
+      const visible = (await canvas.screenshot({ animations: 'disabled' })).toString('base64');
+      await dashed.evaluate((element: SVGPathElement) => { element.style.visibility = 'hidden'; });
+      const bare = (await canvas.screenshot({ animations: 'disabled' })).toString('base64');
+      await dashed.evaluate((element: SVGPathElement) => { element.style.removeProperty('visibility'); });
+      const pixels = await canvas.evaluate(async (element: SVGSVGElement, { screenshots, painted }) => {
+        const decode = async (data: string) => {
+          const raster = new Image();
+          raster.src = `data:image/png;base64,${data}`;
+          await raster.decode();
+          const buffer = new OffscreenCanvas(raster.width, raster.height);
+          const context = buffer.getContext('2d')!;
+          context.drawImage(raster, 0, 0);
+          return context.getImageData(0, 0, raster.width, raster.height);
+        };
+        const [edge, background] = await Promise.all(screenshots.map(decode));
+        const rect = element.getBoundingClientRect();
+        const matrix = element.querySelector<SVGPathElement>('#region-r-00002')!.getScreenCTM()!;
+        const point = (x: number, y: number) => {
+          const screen = new DOMPoint(x, y).matrixTransform(matrix);
+          return { x: screen.x - Math.floor(rect.x), y: screen.y - Math.floor(rect.y) };
+        };
+        const colorAt = (image: ImageData, x: number, y: number) => {
+          if (x < 0 || x >= image.width || y < 0 || y >= image.height) throw new Error(`Edge outside screenshot: ${x},${y}`);
+          const start = (y * image.width + x) * 4;
+          return image.data.slice(start, start + 3);
+        };
+        const shade = (color: Uint8ClampedArray) => (color[0] + color[1] + color[2]) / 3;
+        const left = point(40, 237);
+        const bottom = point(40, 283);
+        const line = Array.from({ length: Math.floor(bottom.y) - Math.ceil(left.y) }, (_, index) => {
+          const y = Math.ceil(left.y) + index;
+          const across = [-1, 0, 1].map((offset) => {
+            const x = Math.floor(left.x) + offset;
+            const visible = colorAt(edge, x, y);
+            const underlying = colorAt(background, x, y);
+            return { change: Math.max(...Array.from(visible, (channel, index) => Math.abs(channel - underlying[index]))), lightness: shade(visible) };
+          });
+          return { change: Math.max(...across.map(({ change }) => change)), lightness: Math.min(...across.map(({ lightness }) => lightness)) };
+        });
+        const start = point(55, 290);
+        const end = point(115, 290);
+        const contour = Array.from({ length: Math.floor(end.x) - Math.ceil(start.x) }, (_, index) => {
+          const x = Math.ceil(start.x) + index;
+          return Math.min(...[-1, 0, 1].map((offset) => shade(colorAt(edge, x, Math.floor(start.y) + offset))));
+        });
+        return {
+          gaps: line.filter(({ change, lightness }) => change < 9 && (painted || lightness > 200)).length,
+          marks: line.filter(({ change }) => change > 20).length,
+          lightestContour: Math.max(...contour),
+        };
+      }, { screenshots: [visible, bare], painted });
+      const state = `${painted ? 'painted' : 'unpainted'}, ${zoom ? 'zoom' : 'fit'}`;
+      expect.soft(pixels.gaps, state).toBeGreaterThan(4);
+      expect.soft(pixels.marks, state).toBeGreaterThan(4);
+      expect.soft(pixels.lightestContour, state).toBeLessThan(125);
+      if (zoom) await choose(action(page, 'Reset to full view'), touch);
+    }
+  }
 });

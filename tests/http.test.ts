@@ -68,3 +68,19 @@ test('overlap and duplicate shipping pack identity fail closed', async () => {
   await Bun.write(join(root, catalogFile), JSON.stringify({ ...sample, artworks: [...sample.artworks, ...sample.artworks] }));
   await expect(loadContent(root)).rejects.toThrow('Duplicate pack identity');
 });
+
+test('CD-08: the runtime artwork preserves the real catalog metadata and respects an override', async () => {
+  const { entries: [entry] } = await loadArtworkPack(server.url);
+  const artwork = await loadArtworkPlayData(entry, server.url);
+  const manifest = await (await server.fetch(entry.manifest)).json();
+  expect(entry.category).toBe(manifest.category);
+  expect(artwork).toMatchObject({
+    category: entry.category, categoryGroup: 'Nature', title: entry.title, difficultyTier: entry.difficulty, difficulty: 'Easy',
+    thumbnail: entry.thumbnail, id: entry.id, contentVersion: entry.version, contentHash: entry.contentHash,
+  });
+  const override = await loadArtworkPlayData({ ...entry, title: 'Catalog title', category: 'Independent Studio', difficulty: { rating: 'hard' } }, server.url);
+  expect(override).toMatchObject({
+    category: 'Independent Studio', title: 'Catalog title', difficultyTier: 'hard', difficulty: 'Hard',
+    thumbnail: entry.thumbnail, id: entry.id, contentVersion: entry.version, contentHash: entry.contentHash,
+  });
+});

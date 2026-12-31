@@ -23,7 +23,7 @@ interface ColoringCanvasProps {
   wrongClickPos: { x: number; y: number } | null;
   correctClickPos: { x: number; y: number } | null;
   zoomLevel: number;
-  onRegionClick: (region: ArtworkRegion, e: MouseEvent) => void;
+  onRegionClick: (region: ArtworkRegion) => void;
   /** Tapping a region's number badge selects that color instead of filling. */
   onSelectColor?: (colorIndex: number) => void;
   onZoomChange?: (newZoom: number) => void;
@@ -263,6 +263,7 @@ export function ColoringCanvas({
   // With an underpainting (detailed pack), a completed region's mask is simply
   // removed — the finished painting below shows through, exactly clipped.
   const hasUnderpainting = Boolean(artwork.underpainting);
+  const hasEdges = Boolean(artwork.boundaryEdges?.length);
   const decoratedRegions = useMemo(() => artwork.regions.map((region) => {
     const isFilled = filledRegionIds.includes(region.id);
     const isTargetOfSelected =
@@ -551,27 +552,36 @@ export function ColoringCanvas({
             stroke,
             strokeWidth,
             strokeDasharray,
-          }) => (
+          }, index) => (
             <path
               id={`region-${region.id}`}
               key={region.id}
+              role="button"
+              tabIndex={0}
+              aria-label={`Region ${index + 1}${showNumbers ? `, color ${region.colorIndex}` : ''}, ${isFilled ? 'filled' : 'unfilled'}`}
+              aria-disabled={isFilled && mode !== 'studio' ? true : undefined}
               d={region.path}
               fill={fill}
               fillOpacity={fillOpacity}
               fillRule={region.fillRule}
-              stroke={stroke}
-              strokeWidth={strokeWidth}
-              strokeDasharray={strokeDasharray}
+              stroke={hasEdges ? 'none' : stroke}
+              strokeWidth={hasEdges ? undefined : strokeWidth}
+              strokeDasharray={hasEdges ? undefined : strokeDasharray}
               vectorEffect="non-scaling-stroke"
               strokeLinejoin="round"
               strokeLinecap="round"
               className={cn(
-                'transition-all duration-150 cursor-pointer',
-                !isFilled && 'hover:brightness-110 active:scale-[0.99]',
-                isTargetOfSelected && 'hover:stroke-amber-400',
-                isHinted && 'animate-pulse'
+                'canvas-region transition-all duration-150 cursor-pointer',
+                !isFilled && 'hover:brightness-110',
+                !hasEdges && isTargetOfSelected && 'hover:stroke-amber-400',
+                isHinted && 'canvas-region-hint'
               )}
-              onClick={(e) => onRegionClick(region, e)}
+              onClick={() => onRegionClick(region)}
+              onKeyDown={(event) => {
+                if (event.key !== 'Enter' && event.key !== ' ') return;
+                event.preventDefault();
+                if (!event.repeat) onRegionClick(region);
+              }}
             />
           )
         )}
@@ -579,10 +589,6 @@ export function ColoringCanvas({
         {/* 3b. Source Ink Layer (detailed pack): linework above the masks so
                completed regions keep their crisp outlines. */}
         <ArtworkSourcePaths artwork={artwork} paths={artwork.underpainting?.inkPaths} />
-
-        {artwork.artworkEdges?.length ? <g pointerEvents="none" fill="none" stroke="#475569" strokeWidth="1">
-          {artwork.artworkEdges.map((edge) => <path key={edge.id} d={edge.d} vectorEffect="non-scaling-stroke" />)}
-        </g> : null}
 
         {/* 4. Precolored Decorative Shapes (always finished paint, not tappable) */}
         <ArtworkDecorations artwork={artwork} />
@@ -592,7 +598,16 @@ export function ColoringCanvas({
 
         {/* 5b. Artificial subdivision cuts (subdivided masters): dotted so the
                player can tell generated puzzle edges from the real contours. */}
-        {artwork.cutPaths && artwork.cutPaths.length > 0 && (
+        {hasEdges ? <g aria-hidden="true" pointerEvents="none" fill="none" strokeLinecap="round" strokeLinejoin="round">
+          {artwork.boundaryEdges?.map((edge) => {
+            const style = artwork.edgeStyles?.[edge.kind];
+            const cut = edge.kind === 'subdivision';
+            return <path key={edge.id} d={edge.d} vectorEffect="non-scaling-stroke"
+              stroke={style?.stroke ?? (cut ? '#7A8C94' : '#22333B')}
+              strokeWidth={style?.strokeWidth ?? (cut ? 0.85 : 1.6)}
+              strokeDasharray={style?.dash ?? (cut ? '3 2.2' : undefined)} />;
+          })}
+        </g> : artwork.cutPaths && artwork.cutPaths.length > 0 && (
           <g
             id={`cuts-${artwork.id}`}
             fill="none"
@@ -635,13 +650,14 @@ export function ColoringCanvas({
                     fill="none"
                     stroke="#F59E0B"
                     strokeWidth={2}
-                    className="animate-ping origin-center"
+                    className="motion-safe:animate-ping origin-center"
                   />
                 )}
 
                 {/* The digit itself: near-black, heavy weight, white halo so
                     it stays readable over the checkerboard highlight. */}
                 <text
+                  aria-hidden="true"
                   x={region.labelPos.x}
                   y={region.labelPos.y}
                   textAnchor="middle"
