@@ -1,0 +1,106 @@
+{
+  "schemaVersion": 1,
+  "format": "color-duel-detailed-vector-1",
+  "id": "galaxy-garden-observatory",
+  "version": "0.2.0",
+  "title": "Galaxy Garden Observatory",
+  "description": "Curve-preserving vector-region draft. Masters are curved SVG paths; flattened rings are derived approximations.",
+  "category": "Studio",
+  "viewBox": [
+    0,
+    0,
+    720,
+    720
+  ],
+  "difficulty": {
+    "rating": "hard",
+    "score": 68.6,
+    "metrics": {
+      "regionCount": 286,
+      "medianRegionArea": 552.5,
+      "tinyRegionPct": 0.3147,
+      "requiredZoom": 6.18,
+      "labelClearance": "tight",
+      "paletteAmbiguity": "high",
+      "paletteGroups": 16,
+      "avgNeighbors": 4.448,
+      "subdivisionEdges": 0,
+      "objectDensity": 5.517
+    }
+  },
+  "difficultyValidatedByPlaytest": false,
+  "regionCount": 286,
+  "paletteCount": 16,
+  "objectGroups": [],
+  "assets": {
+    "regions": "regions.json",
+    "palette": "palette.json",
+    "paint": "paint.json"
+  },
+  "rendering": {
+    "model": "vector-underpainting-with-region-masks",
+    "fillRule": "evenodd",
+    "decorationsArePrecolored": true,
+    "labelMinScreenPx": 9,
+    "zoomRecommended": 8,
+    "geometrySchema": 2,
+    "masterNote": "regions[*].master.d holds authoritative curved path commands; rings are derived at the documented tolerance."
+  },
+  "generation": {
+    "settings": {
+      "target_regions": 345,
+      "palette_colors": 16,
+      "paint_colors": 24,
+      "max_edge": 720,
+      "compactness": 5.0,
+      "min_region_pixels": 48,
+      "min_label_radius": 5.5,
+      "ink_threshold": 40,
+      "backend": "polygon-legacy",
+      "curve_tolerance": 1.0,
+      "corner_angle_deg": 60.0,
+      "auto_subdivide": false
+    },
+    "sourcePixels": [
+      1254,
+      1254
+    ],
+    "workingPixels": [
+      720,
+      720
+    ],
+    "algorithm": "SLIC + adjacent-small-region merge + exact pixel-edge polygonization (legacy pre-upgrade tracer)",
+    "rasterizedMaster": false
+  },
+  "provenance": {
+    "masterOrigin": "AI-generated raster",
+    "model": "cx/gpt-image-2.6-sunburst",
+    "prompt": "Create one square edge-to-edge original, high-difficulty full-color illustration for a paint-by-number game. Galaxy Garden Observatory: an almost overhead view of a terraced space garden on one crescent-shaped floating island. A large cream and persimmon radio telescope dish, seen from above with chunky radial panels, sits in an open-air mount on the lower-left tip. The arc of formal garden terraces sweeps up to the upper right around a dark central opening, with concentric planting plots, segmented paths, fan-shaped orange alien flowers and broad silver-blue leaves. A huge terracotta and coral crescent planet is cropped along the upper left edge; a few large geometric stars sit in broad dark burgundy and dusty rose sky bands. No glass dome, ringed planet or monumental staircase. Distinct warm retrofuturist palette: oxblood, dusty salmon, tangerine, burnt orange, butter cream, and steel blue with muted seafoam. Design 350-380 fully enclosed, separately colored compartments in radial dish tiles, individual mosaic path wedges, broad petals, plant beds, panels and terrace kerbs; distribute detailed areas evenly and make most small compartments 15-30 pixels wide at 1024. Use bold continuous dark maroon outlines, one fully opaque flat fill per shape, and strong contrast between neighboring fills. No gradients, glow, shadow, texture, speckled starfields, thin lines, transparent effects, labels, text, letters, numbers, signature, watermark, branding or copyrighted characters. No border or mockup.",
+    "generatedAtUtc": "2026-12-31T19:57:01+00:00",
+    "masterSha256": "7f0ab84074b0713814c78442d439b02eee6dce01b35de4028de553be520f553a",
+    "segmentDensity": 4.4,
+    "colorMergeDeltaE": 12.0
+  },
+  "objectsCount": 0,
+  "contentHash": "b7870b05418db3c828b8e3ed7b3850d1c9171214df9b34a473fff52ba858dff8",
+  "qa": {
+    "status": "draft-needs-human-review",
+    "passedGeometryChecks": true,
+    "humanReviewed": false
+  },
+  "checksums": {
+    "regions.json": "7bd1ddab6cfae068ec8d709b9ee6ccbf66fc9d1d1206c3b2f3f3b0ee00d03868",
+    "palette.json": "66f549cbd0a9294758598b6d9500b0255880a0e4043c0b037ead827b6ca93ac8",
+    "paint.json": "6de2b859781cc52e3729e29299fff144e70f8c6f157929f33a9d893f9d1cec0e",
+    "colored.svg": "e5a5e53d9872fb392f78fde17f8bb021db29c56d0cdfe42ea68cceed28c743e4",
+    "numbered.svg": "b51d821fd356baf6ed364e0a5452e9820aa5d91817bb18284b367f9834a95669",
+    "linework.svg": "76f4f5e829dd1ca2d68b9de5831216292c9c718e88dd52e879e6e340507eae33",
+    "ink.svg": "cb10cb24f5db1152ffa97713038bd49a6c5cb45c916dc101f1a172afb7ebd0ed"
+  },
+  "exportKind": "runtime",
+  "runtime": {
+    "contract": "detailed-vector schema 2 (curves, gradients, per-region fill rules)",
+    "leanGeometry": true,
+    "contentHash": "b7870b05418db3c828b8e3ed7b3850d1c9171214df9b34a473fff52ba858dff8"
+  }
+}

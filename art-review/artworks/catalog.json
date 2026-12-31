@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "revision": "sunburst-review-3",
+  "revision": "sunburst-review-4",
   "artworks": [
     {
       "id": "sunburst-treehouse",
@@ -108,42 +108,42 @@
     },
     {
       "id": "clockwork-city",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "title": "Clockwork City",
       "category": "Studio",
       "difficulty": "hard",
-      "regionCount": 340,
+      "regionCount": 294,
       "paletteCount": 16,
-      "contentHash": "a21d49a17d9e5a3008a8d977004976698fe090f8c611b428ad7018e9f2b95357",
-      "releaseHash": "29cac98b5d1551e527bb315f983cc4980002ab4c20b8086e719f8b607315cdf8",
-      "manifest": "/artworks/clockwork-city/0.1.0/artwork.json",
-      "thumbnail": "/artworks/clockwork-city/0.1.0/card-lineart.svg"
+      "contentHash": "900f9dacf6cd3db2d6e93c18d08279ec92a108e8d6bcd20f88ad75806de516cc",
+      "releaseHash": "0f7f2c56c67ed06e6c8b827389fa79d091945a8a5a0e6b0da80c22433b532037",
+      "manifest": "/artworks/clockwork-city/0.2.0/artwork.json",
+      "thumbnail": "/artworks/clockwork-city/0.2.0/card-lineart.svg"
     },
     {
       "id": "jungle-temple-ruins",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "title": "Jungle Temple Ruins",
+      "category": "Studio",
+      "difficulty": "hard",
+      "regionCount": 279,
+      "paletteCount": 16,
+      "contentHash": "cd71c749688ecd1d2f6218b8cc68b32356a38987d4bc8c2b5e68589b43cf4c7d",
+      "releaseHash": "8d5fc4f7bb777e9b881a363ff851e49efb00148d6f8b03f705360a941b3e7b2d",
+      "manifest": "/artworks/jungle-temple-ruins/0.2.0/artwork.json",
+      "thumbnail": "/artworks/jungle-temple-ruins/0.2.0/card-lineart.svg"
+    },
+    {
+      "id": "galaxy-garden-observatory",
+      "version": "0.2.0",
+      "title": "Galaxy Garden Observatory",
       "category": "Studio",
       "difficulty": "hard",
       "regionCount": 286,
       "paletteCount": 16,
-      "contentHash": "32633ab64e6ab7296645aa00a4d03c82a8b10e87a7420f11a8917fb53352770b",
-      "releaseHash": "fe98ca08607beefbfe9e55f2ccaa92ba9441b0e31c98873b09d331fdef131cc4",
-      "manifest": "/artworks/jungle-temple-ruins/0.1.0/artwork.json",
-      "thumbnail": "/artworks/jungle-temple-ruins/0.1.0/card-lineart.svg"
-    },
-    {
-      "id": "galaxy-garden-observatory",
-      "version": "0.1.0",
-      "title": "Galaxy Garden Observatory",
-      "category": "Studio",
-      "difficulty": "hard",
-      "regionCount": 298,
-      "paletteCount": 16,
-      "contentHash": "8486e29147ebbc3e37a52908813d8bc5440d2e0d8388ea1b42d0b828de4c415b",
-      "releaseHash": "18f05c1763f9f7d11552bf33deaa0169a6d690e7987d4b9ad52c8778f93411e3",
-      "manifest": "/artworks/galaxy-garden-observatory/0.1.0/artwork.json",
-      "thumbnail": "/artworks/galaxy-garden-observatory/0.1.0/card-lineart.svg"
+      "contentHash": "b7870b05418db3c828b8e3ed7b3850d1c9171214df9b34a473fff52ba858dff8",
+      "releaseHash": "873a72c01968e5fa19effc12ab7374313929aecc151493367c924bb240501292",
+      "manifest": "/artworks/galaxy-garden-observatory/0.2.0/artwork.json",
+      "thumbnail": "/artworks/galaxy-garden-observatory/0.2.0/card-lineart.svg"
     }
   ]
 }
