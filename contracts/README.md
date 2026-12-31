@@ -1,0 +1,19 @@
+# Pack and HTTP v1
+
+`GET /api/v1/catalog` is the sole discovery endpoint. It returns a schema version, a revision string, and one row per immutable artwork identity (`id`, `version`). It revalidates; artwork URLs and hashed frontend assets are immutable. A native client can use this endpoint and fetch the listed bytes without JavaScript, accounts or a Studio server. Use HTTPS outside loopback. The catalog contains no saves or writable operations. Unknown API/asset paths return RFC 9457 Problem Details with `code: NOT_FOUND` even for HTML accept headers.
+
+## Lean geometry
+
+The supported wire format is `color-duel-detailed-vector-1`: manifest schema 1, geometry and paint schema 2, lean runtime export. Each versioned folder contains `artwork.json`, `regions.json`, `paint.json`, `palette.json`, and a generated `card-lineart.svg`. The [shipping example](../public/artworks/qa-composition/0.1.5) and [`pack.ts`](pack.ts) are executable fixtures and validator respectively.
+
+- Identity, viewBox, counts and palette/edge references agree across files. Never publish changed bytes at a reused identity. Validate before switching the catalog, retaining the old version for rollback.
+- Region geometry preserves absolute SVG `M/L/C/Q/Z`, ordered paths, bounding boxes, authored anchors, and `evenodd`/`nonzero` semantics for both paint and hit testing. A palette ID references a swatch; its `number` is the displayed selector, not its ID or list position.
+- Draw source paint in stack order, then region masks, then source ink/edges/labels. When `edges` is non-empty, masks are fill-only and each edge is drawn once, with the authored `boundaryStyle` stroke, width, and optional dash for its kind. Artwork edges default to solid; subdivisions default to dashed. A correct fill clears only that region's mask. Studio QA may mount other effects on loopback; this is not permission or full visual qualification to ship those packs.
+- Category and difficulty follow the catalog override, falling back to the manifest. The difficulty tier accepts a string or `difficulty.rating`, then `difficultyLabel`, then `medium`; `master` displays as Hard. Preserve category and tier separately from any UI grouping. Unknown additive properties may be ignored except on appearance instructions where unsupported behavior must fail closed.
+- Compute `contentHash = SHA-256(raw regions.json + raw paint.json + raw palette.json)` without separators. `releaseHash` is SHA-256 of sorted `filename sha256` lines with trailing newlines, covering all five files. The source archive hash is provenance, not either runtime digest. The lean regions bytes must not be checked against inherited authoring checksums.
+
+## Rounds and saves
+
+The client rules take a versioned round identity, mode, independent seed, pack identity, timestamps, and ordered selection/fill/tick/finish events. Duplicated fills don't score; a deadline beats a fill at the same instant. Solo/Studio are untimed and finish only after all masks are filled; restored fills never score. Duel is local, unranked, and always starts fresh. The bot starts after 3 seconds and advances every 5 seconds independently of player actions. An idle finish is no contest. A round cannot grant or validate anything of value.
+
+The album is separate, device-local and keyed by artwork ID/version/runtime digest and mode. A save writes the full player attempt, including restored fills and current custom paints, without merging in another attempt's fills. The first completed attempt becomes the finished copy; subsequent attempts are drafts until the player explicitly replaces that copy. There is no cross-version save migration. Legacy saves remain readable; unambiguous same-version Studio custom paints may be read when all IDs and counts agree. Slice 2 or later must define authoritative server-side validation and idempotency before adding rewards, accounts or sync.

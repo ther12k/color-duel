@@ -1,3 +1,5 @@
+import type { BoundaryEdge, EdgeStyles } from '../../contracts/pack';
+
 export type GameMode =
   | 'smart-duel'
   | 'speed-duel'
@@ -58,11 +60,19 @@ export interface UnderpaintingPath {
   fill: string;
   d: string;
   fillRule?: 'nonzero' | 'evenodd';
+  z?: number;
+  stroke?: string;
+  strokeWidth?: number;
+  opacity?: number;
+  strokeOpacity?: number;
+  fillOpacity?: number;
+  filled?: boolean;
 }
 
 export interface Underpainting {
   paths: UnderpaintingPath[]; // color shapes (below masks)
   inkPaths: UnderpaintingPath[]; // source linework (above masks)
+  gradients?: import('../../contracts/pack').SourceGradient[];
 }
 
 export interface BonusObjective {
@@ -90,7 +100,8 @@ export interface Artwork {
   title: string;
   subtitle?: string;
   artist?: string;
-  category:
+  category: string;
+  categoryGroup?:
     | 'Cozy'
     | 'Fantasy'
     | 'Nature'
@@ -111,6 +122,8 @@ export interface Artwork {
   objectives: BonusObjective[];
   difficulty: ArtworkDifficulty;
   paintingStyle?: 'vector' | 'original-painting';
+  difficultyTier?: string;
+  contentHash?: string;
   paintingBackground?: string;
   backgroundColor?: string; // Paper color behind regions (defaults per surface)
   details?: ArtworkDetailPath[];
@@ -159,6 +172,8 @@ export interface Artwork {
   // partitions). Rendered as a dotted overlay so they read differently from
   // the real contours; never tappable and never part of progress.
   cutPaths?: string[];
+  boundaryEdges?: BoundaryEdge[];
+  edgeStyles?: EdgeStyles;
   detailNote?: string;
   hiddenPolygonsCount?: number;
   viewBox: string;

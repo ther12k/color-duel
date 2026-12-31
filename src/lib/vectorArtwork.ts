@@ -1,4 +1,5 @@
-import { Artwork, ArtworkDecoration, ArtworkDetailPath, ArtworkRegion, BonusObjective, ColorPaletteItem, Underpainting } from '../types/game';
+import { Artwork, ArtworkDecoration, ArtworkDetailPath, ArtworkRegion, BonusObjective, ColorPaletteItem, Underpainting, UnderpaintingPath } from '../types/game';
+import type { SourceGradient } from '../../contracts/pack';
 import { computeCanvasFit } from './artworkAsset';
 
 /**
@@ -36,7 +37,7 @@ export interface VectorArtworkManifest {
   category?: string;
   format?: string;
   viewBox: [number, number, number, number];
-  difficulty?: string;
+  difficulty?: string | { rating: string };
   difficultyLabel?: string;
   regionCount?: number;
   paletteCount?: number;
@@ -93,6 +94,8 @@ export interface VectorRegionsFile {
   regions: VectorRegion[];
   /** Artificial bisector edges from subdivide_master_regions.mjs. */
   cuts?: string[];
+  edges?: Artwork['boundaryEdges'];
+  boundaryStyle?: Artwork['edgeStyles'];
   decorations?: Array<{ id: string; paletteId: number; d: string; fillRule?: 'nonzero' | 'evenodd' }>;
   detailPaths?: Array<{ id?: string; d: string; stroke?: string; strokeWidth?: number; opacity?: number }>;
 }
@@ -109,8 +112,9 @@ export interface VectorPaletteItem {
 }
 
 export interface VectorPaintFile {
-  paths?: Array<{ fill: string; d: string; fillRule?: 'nonzero' | 'evenodd' }>;
-  inkPaths?: Array<{ fill: string; d: string; fillRule?: 'nonzero' | 'evenodd' }>;
+  paths?: UnderpaintingPath[];
+  inkPaths?: UnderpaintingPath[];
+  gradients?: SourceGradient[];
 }
 
 export interface LoadVectorPackageOptions {
@@ -118,6 +122,7 @@ export interface LoadVectorPackageOptions {
   title?: string;
   category?: Artwork['category'];
   difficulty?: Artwork['difficulty'];
+  difficultyTier?: string;
   defaultDurationSeconds?: number;
   likes?: string;
   /** Catalog-provided card image; overrides manifest-derived thumbnails. */
@@ -125,7 +130,7 @@ export interface LoadVectorPackageOptions {
 }
 
 /** Map free-form package categories onto the app's category union. */
-function mapCategory(raw: string | undefined): Artwork['category'] {
+function mapCategory(raw: string | undefined): NonNullable<Artwork['categoryGroup']> {
   const c = (raw || '').toLowerCase();
   if (c === 'cozy') return 'Cozy';
   if (c === 'mandala') return 'Mandala';
@@ -143,7 +148,7 @@ function mapCategory(raw: string | undefined): Artwork['category'] {
 }
 
 /** Package difficulties (easy/medium/hard/master/…) onto the app union. */
-function mapDifficulty(raw: string | undefined): Artwork['difficulty'] {
+export function mapDifficulty(raw: string | undefined): Artwork['difficulty'] {
   const d = (raw || '').toLowerCase();
   if (d === 'easy') return 'Easy';
   if (d === 'hard' || d === 'detailed' || d === 'expert' || d === 'master') return 'Hard';
@@ -164,14 +169,19 @@ function paletteFrom(paletteFile: VectorPaletteItem[]): ColorPaletteItem[] {
 
 function underpaintingFrom(paintFile: VectorPaintFile | null | undefined): Underpainting | undefined {
   if (!paintFile?.paths?.length) return undefined;
+  const ordered = (paths: UnderpaintingPath[]) => [...paths].sort((first, second) => (first.z ?? 0) - (second.z ?? 0));
   return {
-    paths: paintFile.paths.map((p) => ({ fill: p.fill, d: p.d, fillRule: p.fillRule ?? 'evenodd' })),
-    inkPaths: (paintFile.inkPaths ?? []).map((p) => ({
-      fill: p.fill,
-      d: p.d,
-      fillRule: p.fillRule ?? 'evenodd',
-    })),
+    paths: ordered(paintFile.paths),
+    inkPaths: ordered(paintFile.inkPaths ?? []),
+    gradients: paintFile.gradients,
   };
+}
+
+export function difficultyTier(value?: string | { rating: string }, label?: string) {
+  if (value === undefined) return label ?? 'medium';
+  const rating = typeof value === 'string' ? value : value?.rating;
+  if (typeof rating !== 'string' || !rating.trim()) throw new Error('Invalid artwork difficulty');
+  return rating;
 }
 
 /**
@@ -190,6 +200,9 @@ export function parseVectorPackage(
     throw new Error('Invalid vector artwork package: missing id/title/viewBox');
   }
   const { baseUrl = '', loadOptions = {}, manifestUrl } = opts;
+  const rawDifficulty = loadOptions.difficultyTier ?? difficultyTier(manifest.difficulty, manifest.difficultyLabel);
+  const category = loadOptions.category ?? manifest.category;
+  const categoryGroup = mapCategory(category);
   const assetUrl = (p?: string) => (p ? `${baseUrl.replace(/\/$/, '')}/${p}` : undefined);
 
   const { fitTransform, fitParams } = computeCanvasFit(manifest.viewBox);
@@ -201,12 +214,13 @@ export function parseVectorPackage(
   const cleanDurations: Record<string, number> = { easy: 180, normal: 300, hard: 480, master: 600 };
   const lazy = regionsFile === null;
   const defaultFillRule = regionsFile?.fillRule ?? 'evenodd';
+  const numbers = new Map(paletteFile.map((swatch) => [swatch.id, swatch.number ?? swatch.id]));
 
   const regions: ArtworkRegion[] = (regionsFile?.regions ?? []).map((r) => ({
     id: r.id,
     objectId: r.objectId ?? 'general',
     path: r.d,
-    colorIndex: r.paletteId,
+    colorIndex: numbers.get(r.paletteId) ?? r.paletteId,
     // Clean-vector packs omit labels on regions too small to hold a badge;
     // fall back to the bbox center so badges and Locate stay inside them.
     labelPos: r.label
@@ -222,7 +236,7 @@ export function parseVectorPackage(
     ? regionsFile.decorations.map((dec) => ({
         id: dec.id,
         path: dec.d,
-        colorIndex: dec.paletteId,
+        colorIndex: numbers.get(dec.paletteId) ?? dec.paletteId,
         fillRule: dec.fillRule ?? defaultFillRule,
       }))
     : undefined;
@@ -263,7 +277,8 @@ export function parseVectorPackage(
     // and never applied across versions (progressStore contract).
     contentVersion: manifest.version,
     subtitle: manifest.description,
-    category: loadOptions.category ?? mapCategory(manifest.category),
+    category: category ?? categoryGroup,
+    categoryGroup,
     likes: loadOptions.likes ?? '0',
     // Thumbnail: the pack's numbered lineart raster (numberedPreview, or the
     // older thumbnail field when it already pointed at a numbered preview) —
@@ -289,14 +304,15 @@ export function parseVectorPackage(
     details,
     underpainting,
     objectives,
-    difficulty: loadOptions.difficulty ?? mapDifficulty(manifest.difficulty ?? (manifest as VectorArtworkManifest & { difficultyLabel?: string }).difficultyLabel),
+    difficulty: loadOptions.difficulty ?? mapDifficulty(rawDifficulty),
+    difficultyTier: rawDifficulty,
     backgroundColor: '#FFFFFF',
     viewBox: `${manifest.viewBox.join(' ')}`,
     fitTransform,
     fitParams,
     defaultDurationSeconds:
       loadOptions.defaultDurationSeconds ??
-      (isDetailed ? 300 : isClean ? cleanDurations[manifest.difficulty ?? ''] ?? 240
+      (isDetailed ? 300 : isClean ? cleanDurations[rawDifficulty] ?? 240
         : isSmooth && (manifest.regionCount ?? 0) > 1000 ? 480 : 180),
     zoomRecommended:
       manifest.rendering?.maxZoom ??
@@ -308,7 +324,9 @@ export function parseVectorPackage(
     boundaryStrokeWidth:
       manifest.rendering?.boundaryStrokeWidth ?? (isSmooth ? 1.1 : undefined),
     boundaryStroke: manifest.rendering?.boundaryStroke,
-    cutPaths: regionsFile?.cuts?.length ? regionsFile.cuts : undefined,
+    cutPaths: regionsFile?.edges?.length ? undefined : regionsFile?.cuts,
+    boundaryEdges: regionsFile?.edges,
+    edgeStyles: regionsFile?.boundaryStyle,
     labelStrokeWidth: manifest.rendering?.labelStrokeWidth,
     labelFontWeight: manifest.rendering?.labelFontWeight,
     declaredRegionCount: lazy ? manifest.regionCount : undefined,
