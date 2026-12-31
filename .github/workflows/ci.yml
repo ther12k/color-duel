@@ -1,4 +1,4 @@
-name: Slice 1
+name: Color Duel CI
 
 on:
   pull_request:

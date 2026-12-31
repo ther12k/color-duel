@@ -1,0 +1,175 @@
+{
+  "schemaVersion": 1,
+  "format": "color-duel-detailed-vector-1",
+  "id": "art-0000000000000000",
+  "version": "0.1.0",
+  "title": "QA Converted",
+  "description": "Curve-preserving vector-region draft. Masters are curved SVG paths; flattened rings are derived approximations.",
+  "category": "Studio",
+  "viewBox": [
+    0,
+    0,
+    288,
+    288
+  ],
+  "difficulty": {
+    "rating": "hard",
+    "score": 53.6,
+    "metrics": {
+      "regionCount": 250,
+      "medianRegionArea": 324.33,
+      "tinyRegionPct": 0.912,
+      "requiredZoom": 2.32,
+      "labelClearance": "tight",
+      "paletteAmbiguity": "low",
+      "paletteGroups": 3,
+      "avgNeighbors": 2.52,
+      "subdivisionEdges": 0,
+      "objectDensity": 30.141
+    }
+  },
+  "difficultyValidatedByPlaytest": false,
+  "regionCount": 250,
+  "paletteCount": 3,
+  "objectGroups": [],
+  "assets": {
+    "regions": "regions.json",
+    "palette": "palette.json",
+    "paint": "paint.json"
+  },
+  "rendering": {
+    "model": "vector-underpainting-with-region-masks",
+    "fillRule": "evenodd",
+    "decorationsArePrecolored": true,
+    "labelMinScreenPx": 9,
+    "zoomRecommended": 8,
+    "geometrySchema": 2,
+    "masterNote": "regions[*].master.d holds authoritative curved path commands; rings are derived at the documented tolerance."
+  },
+  "generation": {
+    "mode": "image_convert",
+    "requestedDifficulty": "medium",
+    "targetRegionRange": [
+      180,
+      320
+    ],
+    "measuredDifficulty": {
+      "rating": "hard",
+      "score": 53.6,
+      "metrics": {
+        "regionCount": 250,
+        "medianRegionArea": 324.33,
+        "tinyRegionPct": 0.912,
+        "requiredZoom": 2.32,
+        "labelClearance": "tight",
+        "paletteAmbiguity": "low",
+        "paletteGroups": 3,
+        "avgNeighbors": 2.52,
+        "subdivisionEdges": 0,
+        "objectDensity": 30.141
+      }
+    },
+    "fidelity": "balanced",
+    "sessionId": "sess-000000000000",
+    "scenePrompt": "",
+    "scenePlan": {
+      "schemaVersion": 1,
+      "title": "New Artwork Plan",
+      "description": "",
+      "aspect": "1024x1536",
+      "viewBox": [
+        0.0,
+        0.0,
+        576.0,
+        768.0
+      ],
+      "requestedDifficulty": "medium",
+      "targetRegionRange": [
+        180,
+        320
+      ],
+      "targetRegions": 250,
+      "objects": [
+        {
+          "id": "obj-sky",
+          "name": "sky",
+          "description": "blue sky",
+          "role": "midground",
+          "z": 0,
+          "bbox": [
+            0.0,
+            0.0,
+            576.0,
+            300.0
+          ],
+          "fills": [
+            "#91CCDD"
+          ],
+          "detailWeight": 0.833
+        },
+        {
+          "id": "obj-house",
+          "name": "house",
+          "description": "yellow house",
+          "role": "midground",
+          "z": 1,
+          "bbox": [
+            0.0,
+            380.0,
+            288.0,
+            388.0
+          ],
+          "fills": [
+            "#EBC681"
+          ],
+          "detailWeight": 1.167
+        },
+        {
+          "id": "obj-grass",
+          "name": "grass",
+          "description": "green field",
+          "role": "midground",
+          "z": 2,
+          "bbox": [
+            288.0,
+            380.0,
+            288.0,
+            388.0
+          ],
+          "fills": [
+            "#41A582"
+          ],
+          "detailWeight": 0.833
+        }
+      ]
+    },
+    "committedAt": "2026-01-01T00:00:00+00:00"
+  },
+  "provenance": {
+    "source": "User-supplied image (Convert pipeline; semantic decomposition + deterministic segmentation)",
+    "rightsConfirmedByUser": true,
+    "legalClearanceVerified": false
+  },
+  "objectsCount": 3,
+  "contentHash": "f97634f3037862f0787642ac208af7c5277144949ba5a09fd4487ef9e157fc22",
+  "qa": {
+    "status": "draft-needs-human-review",
+    "passedGeometryChecks": true,
+    "humanReviewed": false
+  },
+  "checksums": {
+    "regions.json": "0c773e86ee06ae1f2ced350acc1ac9e8a1e5d0b019780582702cd49e3e02ba07",
+    "palette.json": "51833709786542c1fb3f034fbdad0e4da922c3cbb9570f0bcf934b42fb5a7a78",
+    "paint.json": "9bd7f20c4d575469d5f059db9207efaf44e8d087411b5e9ed11b3b0d95483cfd",
+    "colored.svg": "bb79fbc5a52d64b6102a67e65f91fa46d75f907b51a718829a58be073501311f",
+    "numbered.svg": "ab5005aa9160d8da9867e49e4deb577a59aa0953dd75577832f33b923dd15a24",
+    "linework.svg": "61fd2bc7e4dc4691f8b27e1c4ca0a5f455cdfeeaf01b119610b24de2631b57ee",
+    "ink.svg": "a1770fa5652372b439e7560e139957c1d9815f4e9b8164aa3430f7b4cd27991d"
+  },
+  "exportKind": "runtime",
+  "runtime": {
+    "contract": "detailed-vector schema 2 (curves, gradients, per-region fill rules)",
+    "leanGeometry": true,
+    "contentHash": "f97634f3037862f0787642ac208af7c5277144949ba5a09fd4487ef9e157fc22"
+  }
+}

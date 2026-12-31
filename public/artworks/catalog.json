@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "revision": "slice-1.1",
+  "revision": "slice-2.0",
   "artworks": [
     {
       "id": "qa-composition",
@@ -14,6 +14,71 @@
       "releaseHash": "8839bfed19dfb01514638ec37dcc5d14152dac0e3c25dc938bdfb81bc64e5c1a",
       "manifest": "/artworks/qa-composition/0.1.5/artwork.json",
       "thumbnail": "/artworks/qa-composition/0.1.5/card-lineart.svg"
+    },
+    {
+      "id": "qa-easy",
+      "version": "0.1.0",
+      "title": "QA Easy Golden",
+      "category": "Studio",
+      "difficulty": "easy",
+      "regionCount": 60,
+      "paletteCount": 5,
+      "contentHash": "1a51b28baed2a91a64db5e7ea7de7923d0fe9c9dae0c49b25d4af7d8b8198ea0",
+      "releaseHash": "acd193b85e6f3540e169d036c8f179df96dca6f4285538acfd34161162b9642a",
+      "manifest": "/artworks/qa-easy/0.1.0/artwork.json",
+      "thumbnail": "/artworks/qa-easy/0.1.0/card-lineart.svg"
+    },
+    {
+      "id": "studio-treehouse",
+      "version": "0.2.0",
+      "title": "Cascade Treehouse",
+      "category": "Studio",
+      "difficulty": "medium",
+      "regionCount": 141,
+      "paletteCount": 16,
+      "contentHash": "11c7340b348790d75213656f3bbbb998eedfff56460158ecaafa7cdf37a80832",
+      "releaseHash": "9a5770f4d87e55a381b08e93a884cd0f608973a0f423f8a61f42b7844bdbc443",
+      "manifest": "/artworks/studio-treehouse/0.2.0/artwork.json",
+      "thumbnail": "/artworks/studio-treehouse/0.2.0/card-lineart.svg"
+    },
+    {
+      "id": "art-0000000000000000",
+      "version": "0.1.0",
+      "title": "QA Converted",
+      "category": "Studio",
+      "difficulty": "hard",
+      "regionCount": 250,
+      "paletteCount": 3,
+      "contentHash": "f97634f3037862f0787642ac208af7c5277144949ba5a09fd4487ef9e157fc22",
+      "releaseHash": "b02d024ad75b8ce49bde9ba07d1b89097003d87ed7a61a111fce5dd55b03f627",
+      "manifest": "/artworks/art-0000000000000000/0.1.0/artwork.json",
+      "thumbnail": "/artworks/art-0000000000000000/0.1.0/card-lineart.svg"
+    },
+    {
+      "id": "qa-hard",
+      "version": "0.1.0",
+      "title": "QA Hard Golden",
+      "category": "Studio",
+      "difficulty": "medium",
+      "regionCount": 300,
+      "paletteCount": 5,
+      "contentHash": "caf952a525242b600fefee78b8ce12afeeb63a47c8db6d1b294d295d98758f84",
+      "releaseHash": "955fbe105e337231ed57358ec3430c683f3b1d9f8f3c6930c06a8d069e5d5889",
+      "manifest": "/artworks/qa-hard/0.1.0/artwork.json",
+      "thumbnail": "/artworks/qa-hard/0.1.0/card-lineart.svg"
+    },
+    {
+      "id": "qa-master",
+      "version": "0.1.0",
+      "title": "QA Master Golden",
+      "category": "Studio",
+      "difficulty": "hard",
+      "regionCount": 600,
+      "paletteCount": 5,
+      "contentHash": "fa56941b4cc988f953d1227431cfcc7e24aad6ae4dfd374af43bd88e4b8314e8",
+      "releaseHash": "6584b83895179c3ef1b0352d013c121571cb8eadfd34cb1bdf3d2741431c2f60",
+      "manifest": "/artworks/qa-master/0.1.0/artwork.json",
+      "thumbnail": "/artworks/qa-master/0.1.0/card-lineart.svg"
     }
   ]
 }

@@ -72,6 +72,8 @@ p { line-height: 1.5; }
 .line-art, .card-placeholder { display: block; width: 100%; aspect-ratio: 5 / 3; object-fit: contain; background: #fffcf5; }
 .card-placeholder { display: grid; place-content: center; justify-items: center; gap: 10px; color: #5c6d61; }
 .card-label { border-top: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 16px; }
+.card-label > div { min-width: 0; overflow-wrap: anywhere; }
+.card-label > svg { flex: none; }
 .card-label h2, .mode-option h2 { margin-top: 4px; }
 .section-intro { margin-bottom: 18px; }
 .section-intro h1, .preview-info h1 { margin: .12em 0 .18em; }
@@ -82,6 +84,13 @@ p { line-height: 1.5; }
 .preview-info, .play-header h1 { overflow-wrap: anywhere; }
 .preview-art { overflow: hidden; border-radius: 24px; border: 1px solid var(--line); }
 .preview-art .line-art { aspect-ratio: 1; }
+.daily-info { display: grid; gap: 10px; justify-items: start; }
+.daily-info h2 { font-size: clamp(1.5rem, 4vw, 2.5rem); }
+.daily-complete { color: var(--pine); font-weight: 750; }
+.progress-panel dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 8px; margin-block: 12px; }
+.progress-panel dl div { padding: 10px 12px; background: #edf4e9; border-radius: 12px; overflow-wrap: anywhere; }
+.progress-panel dt { color: #4f6456; font-size: .82rem; }
+.progress-panel dd { font-size: 1.25rem; font-weight: 800; }
 .mode-list { display: grid; gap: 10px; align-items: start; justify-items: start; }
 .preview-info .mode-list { margin-top: 16px; }
 .mode-option { width: 100%; background: #fffdf7; border: 1px solid var(--line); border-radius: 16px; padding: 14px; }
@@ -108,6 +117,7 @@ p { line-height: 1.5; }
 .result-panel h2 { font-size: 2.5rem; margin: 5px 0; overflow-wrap: anywhere; }
 .art-reveal { width: min(100%, 340px); border-radius: 12px; margin: 4px auto 12px; display: block; }
 .result-actions { justify-content: center; }
+.next-artwork { margin: 12px auto; padding: 12px; border-radius: 14px; background: #edf4e9; overflow-wrap: anywhere; }
 .canvas-region:focus-visible, .custom-paint:has(input:focus-visible) { outline: 3px solid #26558d; outline-offset: 2px; }
 .canvas-region:focus-visible { outline-offset: -2px; }
 .canvas-focus-marker { visibility: hidden; }

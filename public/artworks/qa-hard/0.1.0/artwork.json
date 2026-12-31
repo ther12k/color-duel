@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 1,
+  "format": "color-duel-detailed-vector-1",
+  "id": "qa-hard",
+  "version": "0.1.0",
+  "title": "QA Hard Golden",
+  "description": "Compiled from a sanitized SVG master: curves, holes, gradients, transforms and drawing order preserved; regions are visible surfaces.",
+  "category": "Studio",
+  "viewBox": [
+    0,
+    0,
+    576.0,
+    576.0
+  ],
+  "difficulty": {
+    "rating": "medium",
+    "score": 40.0,
+    "metrics": {
+      "regionCount": 300,
+      "medianRegionArea": 997.69,
+      "tinyRegionPct": 0.0,
+      "requiredZoom": 2.32,
+      "labelClearance": "tight",
+      "paletteAmbiguity": "low",
+      "paletteGroups": 5,
+      "avgNeighbors": 2.227,
+      "subdivisionEdges": 486,
+      "objectDensity": 9.042
+    }
+  },
+  "difficultyValidatedByPlaytest": false,
+  "regionCount": 300,
+  "paletteCount": 5,
+  "objectGroups": [],
+  "assets": {
+    "regions": "regions.json",
+    "palette": "palette.json",
+    "paint": "paint.json"
+  },
+  "rendering": {
+    "model": "vector-underpainting-with-region-masks",
+    "fillRule": "per-region (evenodd default, nonzero preserved)",
+    "decorationsArePrecolored": true,
+    "labelMinScreenPx": 9,
+    "zoomRecommended": 8,
+    "geometrySchema": 2,
+    "visibleRegionGeometry": true,
+    "masterNote": "Masters are the imported SVG path commands verbatim (arcs pre-converted to cubics); covered portions are replaced by the derived visible-surface geometry."
+  },
+  "generation": {
+    "settings": {
+      "target_regions": 300,
+      "palette_colors": 8,
+      "paint_colors": 16,
+      "max_edge": 256,
+      "compactness": 10.0,
+      "min_region_pixels": 4,
+      "min_label_radius": 1.0,
+      "ink_threshold": 40,
+      "backend": "spline-local",
+      "curve_tolerance": 1.0,
+      "corner_angle_deg": 60.0,
+      "auto_subdivide": true
+    },
+    "algorithm": "Sanitized SVG-master import: curves/holes/gradients/transforms/drawing-order preserved; visible surfaces derived by subtracting opaque coverage; disconnected tap targets split; fully hidden shapes excluded; shading and transparent shapes are appearance, not gameplay.",
+    "rasterizedMaster": false
+  },
+  "provenance": {
+    "source": "User-supplied SVG; rights not independently verified"
+  },
+  "objectsCount": 0,
+  "contentHash": "caf952a525242b600fefee78b8ce12afeeb63a47c8db6d1b294d295d98758f84",
+  "qa": {
+    "status": "draft-needs-human-review",
+    "passedGeometryChecks": true,
+    "humanReviewed": false
+  },
+  "checksums": {
+    "regions.json": "5fe1c31ebc61329d726b1ad94ee0febf471edc4f2d797e2a721fb2ce49dd744b",
+    "palette.json": "2be3ed3cdb4fd7ef35f38e0a2fa1b25813f7b148b53edb54051103fc2771dfe9",
+    "paint.json": "d708f916fa9da97466889f23a24e1aa05dd2b724cdc17eafedbbfc23696461f7",
+    "colored.svg": "022fded30d76f6e34901ccf07cbda5a06ec0c8bac5c48aa20c2089dd5bd79f72",
+    "numbered.svg": "138b81b1e1328ee12281e55cc8572482fae92b3456936552fb4183e845864b3a",
+    "linework.svg": "a56105be916f1e5b624b36ee2cc416488de947fce8211fbdf5fa6e0fd0fee9e4",
+    "ink.svg": "9aef5d2773df655a0fbf461a9df0f02612bb2d81ca00d57cd060dccb5034cc8c"
+  },
+  "exportKind": "runtime",
+  "runtime": {
+    "contract": "detailed-vector schema 2 (curves, gradients, per-region fill rules)",
+    "leanGeometry": true,
+    "contentHash": "caf952a525242b600fefee78b8ce12afeeb63a47c8db6d1b294d295d98758f84"
+  }
+}

@@ -8,3 +8,8 @@
 - Rollup annotation warnings refer to Zod comments, not Lugas. Oracle dev port 3000 was already occupied; the Vite probe used a separate loopback port. Isolate each exact-head build: rebuilding `dist/` in place while it is being served can remove old hashed chunks. Neither is a framework workaround.
 
 For a new framework issue: record Bun and both repository SHAs, expectation, reproduction, impact and severity; link the exact issue and Dot triage in the PR. Bump the exact main SHA and lock together after a fix merges, then rerun the same gates. Binary embedding, sync, ads and transactional rewards were not used by this slice.
+
+## Slice 2 · Oracle · 1 January 2027 WIB
+
+- Same Lugas Git SHA and Bun `1.5.0` (`9749a871a`), resolved from `$HOME/.bun-1.5/bin/bun`. Frozen install, typed discovery, versioned file-backed delivery, and real client hydration cover six registered Studio exports. `check_built_server.ts` now reads each pack over Lugas HTTP before the detailed SVG smoke check.
+- **No new Lugas friction or upstream issue.** Gradients/ink, the schema-1 Treehouse re-export, text reflow, Jakarta rotation, and local activity retry are app or artwork-pipeline work. The Oracle Image API gateway returned 502 independently of Lugas. Daily and progression add no server state, writable routes, tracking endpoints or package overrides.
