@@ -1,0 +1,106 @@
+{
+  "schemaVersion": 1,
+  "format": "color-duel-detailed-vector-1",
+  "id": "reef-turtle",
+  "version": "0.1.0",
+  "title": "Reef Turtle",
+  "description": "Curve-preserving vector-region draft. Masters are curved SVG paths; flattened rings are derived approximations.",
+  "category": "Studio",
+  "viewBox": [
+    0,
+    0,
+    512,
+    512
+  ],
+  "difficulty": {
+    "rating": "medium",
+    "score": 39.2,
+    "metrics": {
+      "regionCount": 80,
+      "medianRegionArea": 1194.0,
+      "tinyRegionPct": 0.125,
+      "requiredZoom": 3.33,
+      "labelClearance": "tight",
+      "paletteAmbiguity": "high",
+      "paletteGroups": 12,
+      "avgNeighbors": 2.85,
+      "subdivisionEdges": 0,
+      "objectDensity": 3.052
+    }
+  },
+  "difficultyValidatedByPlaytest": false,
+  "regionCount": 80,
+  "paletteCount": 12,
+  "objectGroups": [],
+  "assets": {
+    "regions": "regions.json",
+    "palette": "palette.json",
+    "paint": "paint.json"
+  },
+  "rendering": {
+    "model": "vector-underpainting-with-region-masks",
+    "fillRule": "evenodd",
+    "decorationsArePrecolored": true,
+    "labelMinScreenPx": 9,
+    "zoomRecommended": 8,
+    "geometrySchema": 2,
+    "masterNote": "regions[*].master.d holds authoritative curved path commands; rings are derived at the documented tolerance."
+  },
+  "generation": {
+    "settings": {
+      "target_regions": 95,
+      "palette_colors": 12,
+      "paint_colors": 18,
+      "max_edge": 512,
+      "compactness": 2.0,
+      "min_region_pixels": 55,
+      "min_label_radius": 5.0,
+      "ink_threshold": 40,
+      "backend": "spline-local",
+      "curve_tolerance": 1.0,
+      "corner_angle_deg": 60.0,
+      "auto_subdivide": false
+    },
+    "sourcePixels": [
+      1254,
+      1254
+    ],
+    "workingPixels": [
+      512,
+      512
+    ],
+    "algorithm": "SLIC + adjacent-small-region merge + shared-boundary-chain Schneider cubic fitting (corner-preserving, watertight by construction); bilateral-smoothed median-cut underpainting traced with the same curve fitting",
+    "rasterizedMaster": false
+  },
+  "provenance": {
+    "masterOrigin": "AI-generated raster",
+    "model": "cx/gpt-image-2.6-sunburst",
+    "prompt": "Create an original underwater reef illustration for a paint-by-number game, square composition. One large sea turtle glides diagonally over rounded coral, two friendly fish silhouettes and a few broad seaweed leaves. Use three broad zones from pale turquoise surface to deeper aqua seabed, with only a few large bubbles. Medium complexity: about 45 to 65 clear visually distinct cells of varying size. Flat solid color fills, a restrained 9 to 12 hue palette, and clean, fully closed, bold dark navy outlines like a print-ready coloring book or crisp vector sticker. Use wide divisions with blunt tips, no fish scales, no fiddly repeating detail, no texture, no gradients, no shading, no lettering or numbers, no logo or watermark, and no known characters. Edge-to-edge artwork, no ornamental frame.",
+    "generatedAtUtc": "2026-12-31T18:25:44Z",
+    "masterSha256": "be0a6442a1113ad31e43125fcc0cfb2111eaed92a15fe672aca0d3d24bf3f9b7",
+    "segmentDensity": 4.0,
+    "colorMergeDeltaE": 10.0
+  },
+  "objectsCount": 0,
+  "contentHash": "4960d6d92a4fd9d2d58b7c9476f9a561ac647710e2129a6fd0ca74183192a7d7",
+  "qa": {
+    "status": "draft-needs-human-review",
+    "passedGeometryChecks": true,
+    "humanReviewed": false
+  },
+  "checksums": {
+    "regions.json": "52776f93a913cffb79ed9bac3ae01624b9692c35c3630a354d7bd20933db57c8",
+    "palette.json": "b8779c64a2bed43a49584a8e4298f2d93f59408a9012fabf77bc6747d85bc881",
+    "paint.json": "c68afe3b1511f3cb14ddff663b272cca099bce10398f6e32e8f522414c803ad1",
+    "colored.svg": "03329d37a915b3d9cb193d8c3ea18e3079defde443905c911fc34dcf4255c3b1",
+    "numbered.svg": "4a50b379e9f34fa0ce8f7322ece9465016053281147cdd4fa771e4f46b33867e",
+    "linework.svg": "87768eb6fd57d11406832c506853492bcdaa902ea9414928900caebb112b1a08",
+    "ink.svg": "9d7e2d1acb68406878ec20a9e9b9dc9c6b526db31fe207cd1e6eb0a0bd01f2fe"
+  },
+  "exportKind": "runtime",
+  "runtime": {
+    "contract": "detailed-vector schema 2 (curves, gradients, per-region fill rules)",
+    "leanGeometry": true,
+    "contentHash": "4960d6d92a4fd9d2d58b7c9476f9a561ac647710e2129a6fd0ca74183192a7d7"
+  }
+}

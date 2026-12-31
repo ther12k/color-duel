@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 1,
+  "revision": "sunburst-review-2",
+  "artworks": [
+    {
+      "id": "sunburst-treehouse",
+      "version": "0.1.0",
+      "title": "Sunburst Treehouse Village",
+      "category": "Studio",
+      "difficulty": "easy",
+      "regionCount": 20,
+      "paletteCount": 7,
+      "contentHash": "2de20fb9ba3b3186cdcb5934c6536eb53410c0ca4c8ca021c42a57a62688bec2",
+      "releaseHash": "b1dc397bcae2e9a244d8583b31a2e9cb1beb07dbd26e5ebde97d91101e31eadd",
+      "manifest": "/artworks/sunburst-treehouse/0.1.0/artwork.json",
+      "thumbnail": "/artworks/sunburst-treehouse/0.1.0/card-lineart.svg"
+    },
+    {
+      "id": "alpine-cabin",
+      "version": "0.1.0",
+      "title": "Alpine Cabin",
+      "category": "Studio",
+      "difficulty": "medium",
+      "regionCount": 24,
+      "paletteCount": 7,
+      "contentHash": "70a6f9b76baf342d71f34198c15d4713d34dacf7d22a26870a53d5f49ed6aa82",
+      "releaseHash": "a7e9969734ca750fb640ca076f5a3291f06b210d5688241fff36aa7abd18b335",
+      "manifest": "/artworks/alpine-cabin/0.1.0/artwork.json",
+      "thumbnail": "/artworks/alpine-cabin/0.1.0/card-lineart.svg"
+    },
+    {
+      "id": "reef-turtle",
+      "version": "0.1.0",
+      "title": "Reef Turtle",
+      "category": "Studio",
+      "difficulty": "medium",
+      "regionCount": 80,
+      "paletteCount": 12,
+      "contentHash": "4960d6d92a4fd9d2d58b7c9476f9a561ac647710e2129a6fd0ca74183192a7d7",
+      "releaseHash": "a5112f6c08f65023daf52b123ec1d366a38918859459262c4759a276f3784bd2",
+      "manifest": "/artworks/reef-turtle/0.1.0/artwork.json",
+      "thumbnail": "/artworks/reef-turtle/0.1.0/card-lineart.svg"
+    },
+    {
+      "id": "garden-neighbors",
+      "version": "0.1.0",
+      "title": "Garden Neighbors",
+      "category": "Studio",
+      "difficulty": "medium",
+      "regionCount": 65,
+      "paletteCount": 10,
+      "contentHash": "b1b3e76cb5638ed7acbaa12435c668a348d232eb6b5432e50cae173cf991b865",
+      "releaseHash": "c408fbd545533014d449605a8316f9ce1a34fc6dda15cce30ac845ec0842e409",
+      "manifest": "/artworks/garden-neighbors/0.1.0/artwork.json",
+      "thumbnail": "/artworks/garden-neighbors/0.1.0/card-lineart.svg"
+    },
+    {
+      "id": "city-park",
+      "version": "0.1.0",
+      "title": "City Park at Dusk",
+      "category": "Studio",
+      "difficulty": "hard",
+      "regionCount": 196,
+      "paletteCount": 16,
+      "contentHash": "35ec02394a4ffc1f60c3107bef36383b44ae3b2d509c25ab61f00ccec3741d52",
+      "releaseHash": "e1a6a7d59c9ccea93625f2a31eb343aa414b3972266ce0b480eb234ea2d1251f",
+      "manifest": "/artworks/city-park/0.1.0/artwork.json",
+      "thumbnail": "/artworks/city-park/0.1.0/card-lineart.svg"
+    },
+    {
+      "id": "mandala-garden",
+      "version": "0.1.0",
+      "title": "Mandala Garden",
+      "category": "Studio",
+      "difficulty": "hard",
+      "regionCount": 276,
+      "paletteCount": 16,
+      "contentHash": "ba2d9985f6bc2373fb2accfbde680370481d851b13ece10a639acdf2a341709f",
+      "releaseHash": "921eae3c8a10d1999377c7cd6fd3df6d34e87c13b010aa0a3b957179e246203b",
+      "manifest": "/artworks/mandala-garden/0.1.0/artwork.json",
+      "thumbnail": "/artworks/mandala-garden/0.1.0/card-lineart.svg"
+    },
+    {
+      "id": "lantern-night-market",
+      "version": "0.1.0",
+      "title": "Lantern Night Market",
+      "category": "Studio",
+      "difficulty": "hard",
+      "regionCount": 321,
+      "paletteCount": 16,
+      "contentHash": "25b9b12dc96a37e0bb264afd87a36b46486b69214a31b12595740dd2e04de329",
+      "releaseHash": "9c5d8291a7e3b9fd432c9e3a9d722e9f79916b210d4fe3eb51e0a6db3546ced3",
+      "manifest": "/artworks/lantern-night-market/0.1.0/artwork.json",
+      "thumbnail": "/artworks/lantern-night-market/0.1.0/card-lineart.svg"
+    },
+    {
+      "id": "coral-reef-city",
+      "version": "0.1.0",
+      "title": "Coral Reef City",
+      "category": "Studio",
+      "difficulty": "hard",
+      "regionCount": 252,
+      "paletteCount": 16,
+      "contentHash": "fbf0dadcdabfa3a274d19aef37a754a86bf3c2993abadc5bbb0fbc05a5fffd64",
+      "releaseHash": "b67f3dcfaa285b12ff5f13c5ea20a655a0c90eac02a70f1e2fcad6cf55681a45",
+      "manifest": "/artworks/coral-reef-city/0.1.0/artwork.json",
+      "thumbnail": "/artworks/coral-reef-city/0.1.0/card-lineart.svg"
+    }
+  ]
+}

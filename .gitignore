@@ -2,6 +2,7 @@ node_modules/
 build/
 dist/
 dist-server/
+dist-art-review/
 playwright-report/
 test-results/
 coverage/

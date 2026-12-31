@@ -8,14 +8,18 @@
   "scripts": {
     "dev": "vite --port=3000 --host=127.0.0.1 --strictPort",
     "dev:api": "bun server/main.ts --dev",
-    "build": "bun run validate:artwork && vite build && bun scripts/validate_artworks.ts --copy && bun build server/main.ts --target=bun --outdir dist-server",
+    "build": "bun run validate:artwork && vite build && bun scripts/validate_artworks.ts --copy && bun run build:server",
+    "build:server": "bun build server/main.ts --target=bun --outdir dist-server",
+    "build:art-review": "vite build --outDir dist-art-review && bun scripts/validate_artworks.ts --copy --review && bun run build:server",
     "start": "bun dist-server/main.js",
+    "start:art-review": "bun dist-server/main.js --art-review",
     "preview": "bun run start",
-    "clean": "rm -rf dist dist-server",
+    "clean": "rm -rf dist dist-server dist-art-review",
     "lint": "tsc --noEmit",
     "test": "bun test",
     "validate:artwork": "bun scripts/validate_artworks.ts",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "test:e2e:art-review": "playwright test --config playwright.art-review.config.ts"
   },
   "dependencies": {
     "@types/canvas-confetti": "^1.9.0",

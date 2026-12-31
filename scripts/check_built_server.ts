@@ -1,6 +1,8 @@
 import { strict as assert } from 'node:assert';
+import { packFiles } from '../contracts/pack';
 import { loadArtworkPack, loadArtworkPlayData } from '../src/lib/artworkRepository';
 import shippedCatalog from '../public/artworks/catalog.json';
+import reviewCatalog from '../art-review/artworks/catalog.json';
 
 if (Bun.version !== '1.5.0') throw new Error(`Expected Bun 1.5.0, got ${Bun.version}`);
 const child = Bun.spawn([process.execPath, 'dist-server/main.js'], { env: { ...process.env, PORT: '0' }, stdout: 'pipe', stderr: 'inherit' });
@@ -18,6 +20,15 @@ try {
   const { entries, discarded } = await loadArtworkPack(origin);
   assert.equal(discarded, 0);
   assert.deepEqual(entries, shippedCatalog.artworks);
+  for (const entry of reviewCatalog.artworks) {
+    const directory = `artworks/${entry.id}/${entry.version}`;
+    for (const file of packFiles) {
+      assert.equal(await Bun.file(`dist/${directory}/${file}`).exists(), false, `Held file copied: ${entry.id}/${file}`);
+      const response: Response = await fetch(`${origin}/${directory}/${file}`);
+      assert.equal(response.status, 404, `Held file served: ${entry.id}/${file}`);
+      await response.body?.cancel();
+    }
+  }
   for (const entry of entries) {
     const artwork = await loadArtworkPlayData(entry, origin);
     assert.equal(artwork.regions.length, entry.regionCount);

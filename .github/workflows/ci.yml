@@ -41,12 +41,19 @@ jobs:
           bun run build
           bun scripts/check_catalog_resilience.ts
           bun scripts/check_built_server.ts
+      - name: Validate held artwork catalog
+        run: bun scripts/validate_artworks.ts --review
       - name: Install pinned Chromium
         if: matrix.os == 'ubuntu-24.04'
         run: bunx --no-install playwright install --with-deps chromium
       - name: Desktop and touch play
         if: matrix.os == 'ubuntu-24.04'
         run: bun run test:e2e --workers=2
+      - name: Desktop and touch artwork review
+        if: matrix.os == 'ubuntu-24.04'
+        run: |
+          bun run build:art-review
+          bun run test:e2e:art-review --workers=2
       - uses: actions/upload-artifact@v4
         if: always() && matrix.os == 'ubuntu-24.04'
         with:
@@ -54,3 +61,5 @@ jobs:
           path: |
             test-results/
             playwright-report/
+            art-review/sunburst-masters.jpg
+            art-review/sunburst-hard-masters.jpg

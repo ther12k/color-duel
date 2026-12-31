@@ -13,3 +13,8 @@ For a new framework issue: record Bun and both repository SHAs, expectation, rep
 
 - Same Lugas Git SHA and Bun `1.5.0` (`9749a871a`), resolved from `$HOME/.bun-1.5/bin/bun`. Frozen install, typed discovery, versioned file-backed delivery, and real client hydration cover six registered Studio exports. `check_built_server.ts` now reads each pack over Lugas HTTP before the detailed SVG smoke check.
 - **No new Lugas friction or upstream issue.** Gradients/ink, the schema-1 Treehouse re-export, text reflow, Jakarta rotation, and local activity retry are app or artwork-pipeline work. The Oracle Image API gateway returned 502 independently of Lugas. Daily and progression add no server state, writable routes, tracking endpoints or package overrides.
+
+## Sunburst review · Oracle · 1 January 2027 WIB
+
+- Same Lugas and Bun pins. The separate review build serves the same HTTP contract and keeps rejected drafts and every held asset absent from the default build. No Lugas friction or upstream issue surfaced.
+- Studio dogfood: [#2 static SVG fill rule](https://github.com/ther12k/arwork-studio/issues/2), [#3 spline partition rejection](https://github.com/ther12k/arwork-studio/issues/3). Review uses the game renderer's correct fill rule and a Studio pixel-edge fallback for the rejected treehouse. The Studio companion draft remains unmerged.
